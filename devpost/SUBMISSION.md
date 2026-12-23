@@ -73,5 +73,5 @@ Next.js, React, TypeScript, Tailwind CSS, Web Audio API, Web Speech API, DeviceM
 5. Reyes-Ortiz J, Anguita D, Oneto L, Parra X (2015). Smartphone-Based Recognition of Human Activities and Postural Transitions [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C54G7M (CC BY 4.0)
 
 # Links
-- GitHub: https://github.com/boandme/phystech2027-project
-- Website: https://boandme.github.io/phystech2027-project/
+- GitHub: https://github.com/boandme/steadyhome
+- Website: https://boandme.github.io/steadyhome/

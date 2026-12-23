@@ -1,6 +1,6 @@
 # SteadyHome
 
-**Live site: https://boandme.github.io/phystech2027-project/**
+**Live site: https://boandme.github.io/steadyhome/**
 
 A 10-minute fall-risk check at home. SteadyHome guides an older adult and a helper through the CDC STEADI
 screening (three key questions, the 30-second chair stand and the 4-stage balance test) with spoken prompts and

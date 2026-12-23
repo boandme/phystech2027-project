@@ -1,0 +1,54 @@
+// Gallery screenshots against `npm start` on :3100 (headless Chromium has no motion sensor, so the helper counts).
+import { createRequire } from "module";
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+const out = process.argv[2] ?? "devpost/gallery";
+const URL = "http://localhost:3100";
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1500, height: 1000 } });
+await ctx.addInitScript(() => { window.speechSynthesis && (window.speechSynthesis.speak = () => {}); });
+const page = await ctx.newPage();
+page.on("pageerror", (e) => console.log("pageerror", e.message));
+const shot = async (name, y = 0) => { await page.evaluate((yy) => window.scrollTo(0, yy), y); await page.waitForTimeout(350); await page.screenshot({ path: `${out}/${name}` }); };
+
+await page.goto(URL); await page.waitForTimeout(500); await shot("01-landing.png");
+await page.goto(`${URL}/check`); await page.waitForTimeout(400);
+await page.getByLabel("Age").fill("74");
+await page.getByText("Someone will stand right next to me").click();
+await page.getByRole("button", { name: "Next" }).click();
+for (const [i, v] of [[0, "No"], [1, "Yes"], [2, "Yes"]]) await page.locator("fieldset").nth(i).getByRole("button", { name: v }).click();
+await shot("02-three-questions.png");
+await page.getByRole("button", { name: "Next" }).click();
+await page.getByRole("button", { name: /Start: 3, 2, 1/ }).click();
+await page.waitForTimeout(3300);
+for (let k = 0; k < 6; k++) { await page.keyboard.press("Space"); await page.waitForTimeout(1900); }
+await shot("03-chair-stand-running.png");
+await page.getByText("Helper count").waitFor({ timeout: 30000 });
+await shot("04-chair-stand-done.png");
+await page.getByRole("button", { name: "Next: balance" }).click();
+for (let s = 0; s < 3; s++) {
+  await page.getByRole("button", { name: /Start 10 seconds/ }).click();
+  if (s < 2) { await page.waitForTimeout(10300); await page.getByRole("button", { name: "Next position" }).click(); }
+}
+await page.waitForTimeout(3200);
+await shot("05-balance-tandem.png");
+await page.getByRole("button", { name: "Feet moved or needed support" }).click();
+await page.getByRole("button", { name: "See my summary" }).click();
+await page.getByText("Your summary").waitFor();
+await shot("06-summary.png");
+await page.goto(`${URL}/demo`); await page.waitForTimeout(800);
+await page.selectOption("select", "10");
+await page.getByRole("button", { name: "Play" }).click();
+await page.waitForTimeout(8500);
+await page.getByRole("button", { name: "Run the same recording on the server" }).click(); await page.waitForTimeout(800);
+await shot("07-sensor-replay.png", 60);
+await page.goto(`${URL}/accuracy`); await page.waitForTimeout(400); await shot("08-accuracy.png", 0);
+// second saved check for the progress chart
+const m = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
+await m.goto(`${URL}/check`); await m.waitForTimeout(400);
+await m.getByLabel("Age").fill("74");
+await m.getByText("Someone will stand right next to me").click();
+await m.getByRole("button", { name: "Next" }).click();
+await m.screenshot({ path: `${out}/10-mobile.png` });
+await page.goto(`${URL}/history`); await page.waitForTimeout(500); await shot("09-progress.png");
+await browser.close();

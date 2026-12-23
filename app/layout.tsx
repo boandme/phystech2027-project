@@ -28,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="border-t border-line bg-white">
           <div className="mx-auto max-w-6xl space-y-1 px-4 py-6 text-sm text-muted">
             <p><strong className="text-ink">A screening aid, not a diagnosis or medical device.</strong> Always have someone stand next to you during the tests. Results are for sharing with your doctor or physical therapist.</p>
-            <p>Based on the public CDC STEADI assessment sheets (2017) and provider pocket guide (2019); SteadyHome is not made by or affiliated with the CDC. Nothing you enter leaves this device except to be scored, and nothing is stored on a server.</p>
+            <p>Based on the public CDC STEADI assessment sheets (2017) and provider pocket guide (2019); SteadyHome is not made by or affiliated with the CDC. Nothing you enter leaves this device.</p>
           </div>
         </footer>
       </body>

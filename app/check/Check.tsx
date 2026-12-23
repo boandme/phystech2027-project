@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BALANCE_STAGES, KEY_QUESTIONS, type Answers, type Finding } from "@/lib/steadi";
@@ -109,7 +110,7 @@ export default function Check() {
   const finish = async () => {
     setErr(null);
     try {
-      const r = await fetch("/api/score", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ age: Number(age), sex, answers, chairStands: finalCount === "" ? null : Number(finalCount), usedArms, balance: times }) });
+      const r = await apiFetch("/api/score", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ age: Number(age), sex, answers, chairStands: finalCount === "" ? null : Number(finalCount), usedArms, balance: times }) });
       const j = await r.json(); if (!r.ok) throw new Error(j.error);
       setResult(j); setStep(4);
       const hist = JSON.parse(localStorage.getItem("steadyhome.v1") ?? "[]");

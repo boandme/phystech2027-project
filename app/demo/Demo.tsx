@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch, BASE_PATH } from "@/lib/api-client";
 import { useEffect, useRef, useState } from "react";
 import { TransitionDetector } from "@/lib/detector";
 
@@ -19,7 +20,7 @@ export default function Demo() {
   const det = useRef<TransitionDetector | null>(null);
   const raf = useRef(0);
 
-  useEffect(() => { fetch("/data/hapt-user16.json").then((r) => r.json()).then(setRec); }, []);
+  useEffect(() => { fetch(`${BASE_PATH}/data/hapt-user16.json`).then((r) => r.json()).then(setRec); }, []);
   const reset = () => { cancelAnimationFrame(raf.current); setPlaying(false); setPos(0); setScores([]); setEvents([]); det.current = null; };
 
   useEffect(() => {
@@ -48,9 +49,9 @@ export default function Demo() {
 
   const checkServer = async () => {
     if (!rec) return;
-    const r = await fetch("/api/analyze", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ fs: rec.fs, rows: rec.mg.map((r) => r.map((v) => v / 1000)) }) });
+    const r = await apiFetch("/api/analyze", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ fs: rec.fs, rows: rec.mg.map((r) => r.map((v) => v / 1000)) }) });
     const j = await r.json();
-    setServer(r.ok ? `The server found ${j.transitions} transitions at ${j.events.map((e: number) => (e / rec.fs).toFixed(1) + " s").join(" and ")} in ${j.seconds.toFixed(0)} seconds of data.` : j.error);
+    setServer(r.ok ? `The full analysis found ${j.transitions} transitions at ${j.events.map((e: number) => (e / rec.fs).toFixed(1) + " s").join(" and ")} in ${j.seconds.toFixed(0)} seconds of data.` : j.error);
   };
 
   if (!rec) return <div className="mx-auto max-w-5xl px-4 py-16 text-muted">Loading the recording…</div>;
@@ -88,7 +89,7 @@ export default function Demo() {
           <div className="rounded-xl bg-paper p-3"><p className="text-sm text-muted">Detected so far</p><p className="text-3xl font-bold tabular text-brand">{events.length}</p></div>
           <div className="rounded-xl bg-paper p-3"><p className="text-sm text-muted">False alarms so far</p><p className="text-3xl font-bold tabular">{events.filter((e) => !trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length}</p></div>
         </div>
-        <div className="no-print mt-4 flex flex-wrap items-center gap-3"><button className="btn btn-ghost" onClick={checkServer}>Run the same recording on the server</button>{server && <p className="text-[15px]">{server}</p>}</div>
+        <div className="no-print mt-4 flex flex-wrap items-center gap-3"><button className="btn btn-ghost" onClick={checkServer}>Analyse the whole recording at once</button>{server && <p className="text-[15px]">{server}</p>}</div>
         <p className="mt-3 text-xs text-muted">{rec.source}. Reyes-Ortiz J, Anguita D, Oneto L, Parra X (2015), Smartphone-Based Recognition of Human Activities and Postural Transitions, UCI Machine Learning Repository, doi:10.24432/C54G7M.</p>
       </div>
     </div>

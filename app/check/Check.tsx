@@ -37,6 +37,7 @@ export default function Check() {
   const t0 = useRef(0);
   const tapsRef = useRef(0);
 
+  useEffect(() => { window.scrollTo(0, 0); }, [step, stage]);
   const clear = () => { timers.current.forEach((t) => clearInterval(t)); timers.current = []; stopSensor.current?.(); stopSensor.current = null; };
   useEffect(() => clear, []);
 
@@ -186,7 +187,7 @@ export default function Check() {
           )}
           {(phase === "count" || phase === "run") && (
             <div className="text-center">
-              <p className="text-6xl font-bold tabular" aria-live="polite">{phase === "count" ? "Get ready" : `${Math.ceil(left)} s`}</p>
+              <p className="text-6xl font-bold tabular" aria-live="off">{phase === "count" ? "Get ready" : `${Math.ceil(left)} s`}</p>
               <button onClick={tap} disabled={phase !== "run"} className="mx-auto mt-6 flex h-48 w-48 flex-col items-center justify-center rounded-full bg-brand text-white shadow-lg disabled:opacity-50" aria-label="Tap for each full stand">
                 <span className="text-6xl font-bold tabular">{taps}</span><span className="text-lg">tap each stand</span>
               </button>
@@ -220,7 +221,7 @@ export default function Check() {
           {balPhase === "ready" && <button className="btn btn-primary w-full text-lg" onClick={startStage}>Steady? Start 10 seconds</button>}
           {balPhase === "run" && (
             <div className="text-center">
-              <p className="text-6xl font-bold tabular" aria-live="polite">{balLeft.toFixed(1)} s</p>
+              <p className="text-6xl font-bold tabular" aria-live="off">{balLeft.toFixed(1)} s</p>
               {moveFlag && <p className="mt-2 rounded-lg bg-sun-soft p-2">The phone felt a big movement. Did the feet move?</p>}
               <button className="btn mt-4 w-full bg-flag text-lg text-white" onClick={feetMoved}>Feet moved or needed support</button>
             </div>

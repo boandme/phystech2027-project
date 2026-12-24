@@ -2,7 +2,7 @@
 import { apiFetch } from "@/lib/api-client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { BALANCE_STAGES, KEY_QUESTIONS, type Answers, type Finding } from "@/lib/steadi";
+import { BALANCE_STAGES, KEY_QUESTIONS, chairCutoff, type Answers, type Finding, type Sex } from "@/lib/steadi";
 import { TransitionDetector, BalanceMonitor } from "@/lib/detector";
 import { motionSupported, requestMotion, listenMotion, say, beep } from "@/lib/motion";
 import { Feet } from "@/components/Feet";
@@ -159,8 +159,8 @@ export default function Check() {
           <p className="text-muted">The questions CDC asks doctors to ask every older adult once a year.</p>
           {KEY_QUESTIONS.map((q) => (
             <fieldset key={q.id} className="rounded-xl border border-line p-4">
-              <legend className="px-1 text-lg font-semibold">{q.text}</legend>
-              <div className="mt-2 grid grid-cols-2 gap-3">
+              <legend className="float-left w-full text-lg font-semibold">{q.text}</legend>
+              <div className="clear-both grid grid-cols-2 gap-3 pt-3">
                 {[true, false].map((v) => (
                   <button key={String(v)} aria-pressed={answers[q.id] === v} onClick={() => setAnswers((a) => ({ ...a, [q.id]: v }))}
                     className={`btn ${answers[q.id] === v ? "btn-primary" : "btn-ghost"}`}>{v ? "Yes" : "No"}</button>
@@ -255,6 +255,7 @@ export default function Check() {
                 </li>
               ))}
             </ul>
+            <Glance stands={finalCount === "" ? null : usedArms ? 0 : Number(finalCount)} cutoff={chairCutoff(Number(age), sex as Sex)} times={times} />
             <p className="mt-4 text-sm text-muted">Age {age}, {sex}. Chair stands: {finalCount || "not done"}{usedArms ? " (arms needed: scored 0)" : ""}. Balance held: {times.map((t, i) => `${i + 1}: ${t === null ? "–" : `${t}s`}`).join(", ")}.</p>
           </div>
           <div className="card p-6">
@@ -272,6 +273,47 @@ export default function Check() {
           </div>
         </section>
       )}
+    </div>
+  );
+}
+
+/** The two tests at a glance: chair stands against the CDC below-average line, and seconds held in each balance position. */
+function Glance({ stands, cutoff, times }: { stands: number | null; cutoff: number | null; times: (number | null)[] }) {
+  const max = Math.max(20, (cutoff ?? 0) + 6, stands ?? 0);
+  return (
+    <div className="mt-5 grid gap-5 sm:grid-cols-2" aria-hidden="true">
+      <div>
+        <p className="text-sm font-semibold">Chair stands in 30 seconds</p>
+        <div className="relative mt-2 h-6 rounded-full bg-paper">
+          {stands !== null && (
+            <div className={`h-6 rounded-full ${cutoff !== null && stands < cutoff ? "bg-flag/70" : "bg-brand"}`} style={{ width: `${Math.max(3, (stands / max) * 100)}%` }} />
+          )}
+          {cutoff !== null && (
+            <div className="absolute inset-y-[-4px] w-0.5 bg-ink" style={{ left: `${(cutoff / max) * 100}%` }} />
+          )}
+        </div>
+        <p className="mt-1 text-xs text-muted tabular">
+          {stands ?? "not done"}{cutoff !== null && <> · below average for your age and sex: under {cutoff} (black line)</>}
+        </p>
+      </div>
+      <div>
+        <p className="text-sm font-semibold">Balance: seconds held (goal 10)</p>
+        <div className="mt-2 grid grid-cols-4 gap-1.5">
+          {BALANCE_STAGES.map((b, i) => {
+            const t = times[i];
+            const full = t !== null && t >= 10;
+            return (
+              <div key={b.n} className="rounded-lg bg-paper p-1.5 text-center">
+                <div className="mx-auto h-10 w-3 overflow-hidden rounded-full bg-line">
+                  <div className={`w-3 ${full ? "bg-brand" : "bg-flag/70"}`} style={{ height: `${t === null ? 0 : Math.min(100, (t / 10) * 100)}%`, marginTop: `${t === null ? 40 : 40 - Math.min(40, (t / 10) * 40)}px` }} />
+                </div>
+                <p className="mt-1 text-xs tabular">{t === null ? "–" : `${t}s`}</p>
+                <p className="text-[11px] text-muted">{b.n}</p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

@@ -40,7 +40,7 @@ await page.goto(`${URL}/demo`); await page.waitForTimeout(800);
 await page.selectOption("select", "10");
 await page.getByRole("button", { name: "Play" }).click();
 await page.waitForTimeout(8500);
-await page.getByRole("button", { name: "Run the same recording on the server" }).click(); await page.waitForTimeout(800);
+await page.getByRole("button", { name: "Analyse the whole recording at once" }).click(); await page.waitForTimeout(800);
 await shot("07-sensor-replay.png", 60);
 await page.goto(`${URL}/accuracy`); await page.waitForTimeout(400); await shot("08-accuracy.png", 0);
 // second saved check for the progress chart

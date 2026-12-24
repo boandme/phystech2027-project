@@ -6,7 +6,7 @@ import { Feet } from "@/components/Feet";
 export default function Home() {
   return (
     <div>
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-10 pt-10 sm:pt-16 lg:grid-cols-[1.15fr_1fr]">
+      <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pb-10 pt-10 sm:pt-16 lg:grid-cols-[1.15fr_1fr]">
         <div>
           <div className="flex items-center gap-3"><Logo size={52} /><span className="text-3xl font-bold tracking-tight">SteadyHome</span></div>
           <h1 className="mt-5 text-4xl font-bold leading-tight sm:text-5xl">A 10-minute fall-risk check you can do at home.</h1>
@@ -17,12 +17,12 @@ export default function Home() {
           </div>
           <p className="mt-4 text-[15px] text-muted">Free, no account. Have someone stand next to you during the tests.</p>
         </div>
-        <div className="card p-6">
+        <div className="card min-w-0 p-6">
           <h2 className="text-xl font-semibold">What you&apos;ll do</h2>
           <ol className="mt-4 space-y-4">
             <li className="flex gap-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-lg font-bold text-brand-dark">1</span><div><p className="font-semibold">Three questions</p><p className="text-[15px] text-muted">Have you fallen in the past year? Do you feel unsteady? Do you worry about falling?</p></div></li>
             <li className="flex gap-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-lg font-bold text-brand-dark">2</span><div><p className="font-semibold">30-second chair stand</p><p className="text-[15px] text-muted">Leg strength and endurance. A voice says &ldquo;Go&rdquo; and &ldquo;Stop&rdquo;; your helper taps each stand and the phone counts too.</p></div></li>
-            <li className="flex gap-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-lg font-bold text-brand-dark">3</span><div><p className="font-semibold">4-stage balance test</p><p className="text-[15px] text-muted">Four positions, 10 seconds each, timed for you, with the phone watching for a step.</p><div className="mt-2 flex gap-2">{[0, 1, 2, 3].map((s) => <div key={s} className="scale-75 origin-left -mr-6"><Feet stage={s} /></div>)}</div></div></li>
+            <li className="flex gap-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-lg font-bold text-brand-dark">3</span><div><p className="font-semibold">4-stage balance test</p><p className="text-[15px] text-muted">Four positions, 10 seconds each, timed for you, with the phone watching for a step.</p><div className="mt-2 flex flex-wrap gap-2">{[0, 1, 2, 3].map((s) => <div key={s} className="scale-75 origin-left -mr-6"><Feet stage={s} /></div>)}</div></div></li>
           </ol>
         </div>
       </section>

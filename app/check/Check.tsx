@@ -2,13 +2,13 @@
 import { apiFetch } from "@/lib/api-client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { BALANCE_STAGES, KEY_QUESTIONS, chairCutoff, nextSteps, type Answers, type Finding, type Sex } from "@/lib/steadi";
+import { BALANCE_STAGES, KEY_QUESTIONS, TUG_LINE, chairCutoff, nextSteps, type Answers, type Finding, type Sex } from "@/lib/steadi";
 import { TransitionDetector, BalanceMonitor } from "@/lib/detector";
 import { motionSupported, requestMotion, listenMotion, say, beep } from "@/lib/motion";
 import { Feet } from "@/components/Feet";
 
-type Result = { findings: Finding[]; summary: string; flags: number; chairCutoff: number | null; chairBelow: boolean | null; tandemFail: boolean | null; screenPositive: boolean };
-const STEPS = ["Before you start", "Three questions", "Chair stand", "Balance", "Summary for the doctor"];
+type Result = { findings: Finding[]; summary: string; flags: number; chairCutoff: number | null; chairBelow: boolean | null; tandemFail: boolean | null; tugSlow: boolean | null; screenPositive: boolean };
+const STEPS = ["Before you start", "Three questions", "Chair stand", "Balance", "Walking test", "Summary for the doctor"];
 
 export default function Check() {
   const [step, setStep] = useState(0);
@@ -31,6 +31,11 @@ export default function Check() {
   const [balLeft, setBalLeft] = useState(10);
   const [moveFlag, setMoveFlag] = useState(false);
   const [sway, setSway] = useState<(number | null)[]>([null, null, null, null]);
+  // timed up and go (optional)
+  const [tugPhase, setTugPhase] = useState<"ready" | "run" | "done">("ready");
+  const [tug, setTug] = useState<number | null>(null);
+  const [tugNow, setTugNow] = useState(0);
+  const tugStart = useRef(0);
   const [result, setResult] = useState<Result | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
@@ -106,15 +111,24 @@ export default function Check() {
   };
   const feetMoved = () => { if (balPhase === "run") finishStage((performance.now() - stageStart.current) / 1000, monRef.current()); };
 
+  // ---------- timed up and go ----------
+  const startTug = () => {
+    clear(); window.scrollTo(0, 0); setTug(null); say("Go"); beep(990, 200);
+    tugStart.current = performance.now(); setTugNow(0); setTugPhase("run");
+    const iv = window.setInterval(() => setTugNow((performance.now() - tugStart.current) / 1000), 100);
+    timers.current.push(iv);
+  };
+  const stopTug = () => { clear(); beep(440, 300); setTug(+((performance.now() - tugStart.current) / 1000).toFixed(1)); setTugPhase("done"); };
+
   // ---------- results ----------
-  const finish = async () => {
+  const finish = async (tugSeconds: number | null = tug) => {
     setErr(null);
     try {
-      const r = await apiFetch("/api/score", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ age: Number(age), sex, answers, chairStands: finalCount === "" ? null : Number(finalCount), usedArms, balance: times }) });
+      const r = await apiFetch("/api/score", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ age: Number(age), sex, answers, chairStands: finalCount === "" ? null : Number(finalCount), usedArms, balance: times, tug: tugSeconds }) });
       const j = await r.json(); if (!r.ok) throw new Error(j.error);
-      setResult(j); setStep(4);
+      setResult(j); setStep(5);
       const hist = JSON.parse(localStorage.getItem("steadyhome.v1") ?? "[]");
-      hist.push({ at: new Date().toISOString(), age: Number(age), sex, answers, chairStands: finalCount === "" ? null : Number(finalCount), usedArms, balance: times, sway, flags: j.flags, cutoff: j.chairCutoff });
+      hist.push({ at: new Date().toISOString(), age: Number(age), sex, answers, chairStands: finalCount === "" ? null : Number(finalCount), usedArms, balance: times, sway, tug: tugSeconds, flags: j.flags, cutoff: j.chairCutoff });
       localStorage.setItem("steadyhome.v1", JSON.stringify(hist.slice(-100)));
     } catch (e) { setErr((e as Error).message); }
   };
@@ -123,7 +137,7 @@ export default function Check() {
   const stageDone = times[stage] !== null;
   const stoppedEarly = stageDone && (times[stage] as number) < 10;
 
-  const reset = () => { setStep(0); setPhase("ready"); setStage(0); setTimes([null, null, null, null]); setBalPhase("ready"); setResult(null); };
+  const reset = () => { setStep(0); setPhase("ready"); setStage(0); setTimes([null, null, null, null]); setBalPhase("ready"); setTug(null); setTugPhase("ready"); setResult(null); };
 
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[220px_1fr]">
@@ -273,7 +287,7 @@ export default function Check() {
               <div className="flex gap-3">
                 <button className="btn btn-plain" onClick={() => { setTimes((t) => t.map((x, i) => (i === stage ? null : x))); setBalPhase("ready"); }}>Redo</button>
                 {!stoppedEarly && stage < 3 ? <button className="btn btn-primary flex-1 text-lg" onClick={() => { setStage(stage + 1); setBalPhase("ready"); }}>Next position</button>
-                  : <button className="btn btn-primary flex-1 text-lg" onClick={finish}>See the summary</button>}
+                  : <button className="btn btn-primary flex-1 text-lg" onClick={() => setStep(4)}>Next: walking test</button>}
               </div>
             </div>
           )}
@@ -281,7 +295,50 @@ export default function Check() {
         </section>
       )}
 
-      {step === 4 && result && <Summary result={result} age={age} sex={sex} answers={answers} finalCount={finalCount} usedArms={usedArms} times={times} onRestart={reset} />}
+      {step === 4 && (
+        <section className="sheet space-y-6 p-4 sm:p-8">
+          <h1 className="text-3xl font-bold sm:text-4xl">Walking test: Timed Up and Go</h1>
+          <p className="text-lg">Optional, the third STEADI test. You need a chair, a mark on the floor 10 feet (3 meters) away, and room to turn.</p>
+          {tugPhase !== "run" && (
+            <div className="space-y-4">
+              <div className="you">
+                <span className="who">You do</span>
+                <p>Sit back in the chair (arms on the chair are fine for this one). Wear your usual shoes and use your cane or walker if you normally do. On &ldquo;Go&rdquo;, stand up, walk at your normal pace to the mark, turn, walk back and sit down.</p>
+              </div>
+              <div className="helper">
+                <span className="who">Helper does</span>
+                <p>Walk beside them, ready to steady them. Press Go as you say it, and press Stop the moment they are sitting back down. Watch how they walk and turn: slow steps, shuffling or losing balance are worth telling the doctor.</p>
+              </div>
+            </div>
+          )}
+          {tugPhase === "ready" && (
+            <div className="flex flex-wrap gap-3">
+              <button className="btn btn-primary flex-1 text-lg" onClick={startTug}>Go: start timing</button>
+              <button className="btn btn-plain" onClick={() => { setTug(null); void finish(null); }}>Skip this test</button>
+            </div>
+          )}
+          {tugPhase === "run" && (
+            <div className="text-center">
+              <p className="text-xl font-bold">Walking. Helper, stay close.</p>
+              <p className="num mt-3 text-6xl font-bold" aria-live="off">{tugNow.toFixed(1)} s</p>
+              <button className="btn btn-primary mt-6 w-full text-lg" onClick={stopTug}>Sat back down: stop</button>
+            </div>
+          )}
+          {tugPhase === "done" && tug !== null && (
+            <div className="space-y-4">
+              <p className="text-xl">Took <strong className="num">{tug.toFixed(1)} s</strong>.</p>
+              <p className={tug >= TUG_LINE ? "you" : ""}>{tug >= TUG_LINE ? `That is ${TUG_LINE} seconds or more, the CDC line for a higher risk of falling.` : `Under the CDC line of ${TUG_LINE} seconds.`}</p>
+              <div className="flex gap-3">
+                <button className="btn btn-plain" onClick={() => { setTug(null); setTugPhase("ready"); }}>Redo</button>
+                <button className="btn btn-primary flex-1 text-lg" onClick={() => void finish(tug)}>See the summary</button>
+              </div>
+            </div>
+          )}
+          {err && <p className="bg-flag-soft p-3 text-flag" role="alert">{err}</p>}
+        </section>
+      )}
+
+      {step === 5 && result && <Summary result={result} age={age} sex={sex} answers={answers} finalCount={finalCount} usedArms={usedArms} times={times} tug={tug} onRestart={reset} />}
       </div>
     </div>
   );
@@ -289,7 +346,7 @@ export default function Check() {
 
 type Row = { test: string; result: string; line: string; level: Finding["level"] };
 
-function Summary({ result, age, sex, answers, finalCount, usedArms, times, onRestart }: { result: Result; age: string; sex: "female" | "male"; answers: Answers; finalCount: string; usedArms: boolean; times: (number | null)[]; onRestart: () => void }) {
+function Summary({ result, age, sex, answers, finalCount, usedArms, times, tug, onRestart }: { result: Result; age: string; sex: "female" | "male"; answers: Answers; finalCount: string; usedArms: boolean; times: (number | null)[]; tug: number | null; onRestart: () => void }) {
   const yes = KEY_QUESTIONS.filter((q) => answers[q.id]).map((q) => ({ fell: "fallen", unsteady: "unsteady", worry: "worried" }[q.id]));
   const stands = finalCount === "" ? null : usedArms ? 0 : Number(finalCount);
   let held = 0; while (held < 4 && times[held] !== null && (times[held] as number) >= 10) held++;
@@ -304,10 +361,11 @@ function Summary({ result, age, sex, answers, finalCount, usedArms, times, onRes
       test: "4-stage balance", result: times.every((t) => t === null) ? "Not done" : `Held ${held} of 4${held < 4 && times[held] !== null ? `; position ${held + 1}: ${(times[held] as number).toFixed(1)} s` : ""}`,
       line: "Tandem stand (position 3) under 10 s", level: result.tandemFail === null ? "info" : result.tandemFail ? "flag" : "ok",
     },
+    { test: "Timed Up and Go", result: tug === null ? "Not done (optional)" : `${tug.toFixed(1)} s`, line: `${TUG_LINE} s or more`, level: result.tugSlow === null ? "info" : result.tugSlow ? "flag" : "ok" },
   ];
   const nd = new Date(); nd.setMonth(nd.getMonth() + 3);
   const next = nd.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
-  const steps = nextSteps({ answers, chairBelow: result.chairBelow, tandemFail: result.tandemFail, usedArms, flags: result.flags });
+  const steps = nextSteps({ answers, chairBelow: result.chairBelow, tandemFail: result.tandemFail, usedArms, tugSlow: result.tugSlow, flags: result.flags });
   const mark = (l: Finding["level"]) => (l === "flag" ? <span className="font-bold text-flag">Talk about it</span> : l === "ok" ? <span className="font-bold text-held">Fine</span> : <span className="text-muted">No score</span>);
   return (
     <section className="space-y-8">

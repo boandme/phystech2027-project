@@ -26,7 +26,10 @@ export const KEY_QUESTIONS = [
 ] as const;
 
 export type Answers = Record<(typeof KEY_QUESTIONS)[number]["id"], boolean | null>;
-export type Input = { age: number; sex: Sex; answers: Answers; chairStands: number | null; usedArms?: boolean; balance: (number | null)[] };
+export type Input = { age: number; sex: Sex; answers: Answers; chairStands: number | null; usedArms?: boolean; balance: (number | null)[]; tug?: number | null };
+
+/** Timed Up and Go: CDC STEADI says an older adult who takes 12 seconds or more is at risk for falling. */
+export const TUG_LINE = 12;
 export type Finding = { level: "ok" | "flag" | "info"; text: string };
 
 export function score(inp: Input) {
@@ -59,11 +62,18 @@ export function score(inp: Input) {
     if (tandemFail) findings.push({ level: "flag", text: "Couldn't hold the tandem stand for 10 seconds. CDC: an older adult who cannot hold the tandem stand for at least 10 seconds is at increased risk of falling." });
     else findings.push({ level: tandemFail === false ? "ok" : "info", text: `Held ${held} of 4 positions for 10 seconds${held < 4 && b[held] !== null ? `; position ${held + 1} for ${(b[held] as number).toFixed(1)} s` : ""}.` });
   }
+  let tugSlow: boolean | null = null;
+  if (inp.tug !== null && inp.tug !== undefined) {
+    tugSlow = inp.tug >= TUG_LINE;
+    findings.push(tugSlow
+      ? { level: "flag", text: `The walking test (Timed Up and Go) took ${inp.tug.toFixed(1)} seconds. CDC: an older adult who takes ${TUG_LINE} seconds or more is at risk for falling.` }
+      : { level: "ok", text: `The walking test (Timed Up and Go) took ${inp.tug.toFixed(1)} seconds, under the CDC line of ${TUG_LINE}.` });
+  }
   const flags = findings.filter((f) => f.level === "flag").length;
   const summary = flags === 0
     ? "Nothing in these checks points to a higher fall risk today. Keep active, and repeat the check every few months."
     : "Some results point to a higher risk of falling. That is common and often improvable: share this summary with your doctor or a physical therapist, who can look for possible causes and suggest strength and balance exercise.";
-  return { screenPositive: screen, chairCutoff: cut, chairBelow, tandemFail, flags, findings, summary };
+  return { screenPositive: screen, chairCutoff: cut, chairBelow, tandemFail, tugSlow, flags, findings, summary };
 }
 
 export type Step = { for: "doctor" | "home"; text: string };
@@ -72,11 +82,12 @@ export type Step = { for: "doctor" | "home"; text: string };
  * What to do after the check, built from the results. Phrased as questions to bring and things to do at home,
  * drawn from the actions the CDC STEADI materials list for people who screen at risk; never a diagnosis.
  */
-export function nextSteps(r: { answers: Answers; chairBelow: boolean | null; tandemFail: boolean | null; usedArms?: boolean; flags: number }): Step[] {
+export function nextSteps(r: { answers: Answers; chairBelow: boolean | null; tandemFail: boolean | null; usedArms?: boolean; tugSlow?: boolean | null; flags: number }): Step[] {
   const s: Step[] = [];
   if (r.answers.fell) s.push({ for: "doctor", text: "Tell your doctor about the fall: when it happened, what you were doing, and whether you were hurt." });
   if (r.chairBelow || r.usedArms) s.push({ for: "doctor", text: "Your chair-stand score was below average for your age. Ask whether a strength and balance program or physical therapy would help." });
   if (r.tandemFail) s.push({ for: "doctor", text: "You couldn't hold the tandem stand for 10 seconds. Ask about physical therapy for gait and balance, or an evidence-based program such as Tai Chi." });
+  if (r.tugSlow) s.push({ for: "doctor", text: `The walking test took ${TUG_LINE} seconds or more. Ask your doctor or a physical therapist to watch you walk and turn, and whether a cane or walker would help.` });
   if (r.answers.unsteady || r.answers.worry) s.push({ for: "doctor", text: "You feel unsteady or worry about falling. Say so, even if you haven't fallen: it is one of the three questions CDC asks doctors to cover." });
   if (r.flags > 0) {
     s.push({ for: "doctor", text: "Ask whether any of your medicines can make you dizzy or sleepy, and bring the list or the bottles." });

@@ -62,6 +62,7 @@ export default function Home() {
                   </td>
                   <td data-label="Helper does" className="helper-cell py-3">Holds your arm into position, lets go, and presses a button if your feet move.</td>
                 </tr>
+                <tr className="border-b-2 border-rule align-top"><th scope="row" className="py-3 pr-4">Walking test<span className="block font-normal text-muted">optional, under a minute</span></th><td data-label="You do" className="py-3 pr-4">Timed Up and Go: stand up from a chair, walk 10 feet at your normal pace, turn, walk back and sit down.</td><td data-label="Helper does" className="helper-cell py-3">Walks beside you, presses Go and Stop, and watches how you walk and turn.</td></tr>
               </tbody>
             </table>
           </div>

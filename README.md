@@ -3,7 +3,7 @@
 **Live site: https://boandme.github.io/steadyhome/**
 
 A 10-minute fall-risk check at home. SteadyHome guides an older adult and a helper through the CDC STEADI
-screening (three key questions, the 30-second chair stand and the 4-stage balance test) with spoken prompts and
+screening (three key questions, the 30-second chair stand, the 4-stage balance test and an optional Timed Up and Go) with spoken prompts and
 timers, scores the results against the CDC tables, and produces a printable summary sheet for the doctor (each test
 against its CDC line, with the questions to bring and what to do at home) and a progress history. Every test screen
 splits what the person does from what the helper does. A phone held against the chest or worn at the waist can count stands and watch for steps; its detector is
@@ -20,7 +20,7 @@ npm run dev        # http://localhost:3000
 npm test
 ```
 
-- `lib/steadi.ts`: STEADI scoring (CDC chair-stand table, tandem-stand rule, key questions) and next steps
+- `lib/steadi.ts`: STEADI scoring (CDC chair-stand table, tandem-stand rule, Timed Up and Go at 12 seconds, key questions) and next steps
 - `lib/detector.ts`: streaming sit-to-stand / stand-to-sit detector and balance monitor
 - `scripts/transitions.py`: the same detector in Python, tuned on UCI HAPT volunteers 1–15 and tested on 16–30 (`data/validation.json`)
 - `app/api/score`, `app/api/analyze`: scoring and trace analysis

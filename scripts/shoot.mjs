@@ -14,11 +14,11 @@ const shot = async (name, y = 0) => { await page.evaluate((yy) => window.scrollT
 await page.goto(URL); await page.waitForTimeout(500); await shot("01-landing.png");
 await page.goto(`${URL}/check`); await page.waitForTimeout(400);
 await page.getByLabel("Age").fill("74");
-await page.getByText("Someone will stand right next to me").click();
-await page.getByRole("button", { name: "Next" }).click();
+await page.getByText("I will stand right next to them").click();
+await page.getByRole("button", { name: "Next: three questions" }).click();
 for (const [i, v] of [[0, "No"], [1, "Yes"], [2, "Yes"]]) await page.locator("fieldset").nth(i).getByRole("button", { name: v }).click();
 await shot("02-three-questions.png");
-await page.getByRole("button", { name: "Next" }).click();
+await page.getByRole("button", { name: "Next: chair stand" }).click();
 await page.getByRole("button", { name: /Start: 3, 2, 1/ }).click();
 await page.waitForTimeout(3300);
 for (let k = 0; k < 6; k++) { await page.keyboard.press("Space"); await page.waitForTimeout(1900); }
@@ -33,8 +33,8 @@ for (let s = 0; s < 3; s++) {
 await page.waitForTimeout(3200);
 await shot("05-balance-tandem.png");
 await page.getByRole("button", { name: "Feet moved or needed support" }).click();
-await page.getByRole("button", { name: "See my summary" }).click();
-await page.getByText("Your summary").waitFor();
+await page.getByRole("button", { name: "See the summary" }).click();
+await page.getByText("SteadyHome fall-risk check").waitFor();
 await shot("06-summary.png");
 await page.goto(`${URL}/demo`); await page.waitForTimeout(800);
 await page.selectOption("select", "10");
@@ -47,8 +47,8 @@ await page.goto(`${URL}/accuracy`); await page.waitForTimeout(400); await shot("
 const m = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
 await m.goto(`${URL}/check`); await m.waitForTimeout(400);
 await m.getByLabel("Age").fill("74");
-await m.getByText("Someone will stand right next to me").click();
-await m.getByRole("button", { name: "Next" }).click();
+await m.getByText("I will stand right next to them").click();
+await m.getByRole("button", { name: "Next: three questions" }).click();
 await m.screenshot({ path: `${out}/10-mobile.png` });
 await page.goto(`${URL}/history`); await page.waitForTimeout(500); await shot("09-progress.png");
 await browser.close();

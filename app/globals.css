@@ -1,31 +1,71 @@
 @import "tailwindcss";
 
+/*
+  SteadyHome design tokens: a large-print session sheet.
+  Type: Atkinson Hyperlegible for words (drawn for low-vision readers), Atkinson Hyperlegible Mono for
+  timers, counts and seconds. Base size 19 px.
+  Colour, each with one job:
+    ink     text and the rules of the sheet
+    muted   secondary text (7:1 on white)
+    desk    page background; sheet is the white paper
+    act     buttons, links, the person's own results
+    helper  everything the helper reads and does
+    held    a position held or a result that is fine
+    flag    a result to talk about with a doctor
+  Spacing: Tailwind's 4 px steps, using only 1, 2, 3, 4, 6, 8, 12, 16.
+  Corners: square sheets; 4 px on buttons and fields. Rules are 2 px. No shadows.
+*/
 @theme {
-  --color-ink: #16211c;
-  --color-muted: #47554e;
-  --color-line: #d9e2dc;
-  --color-paper: #f5f8f6;
-  --color-brand: #24694a;
-  --color-brand-dark: #1a5038;
-  --color-brand-soft: #e3f1e9;
-  --color-sun: #e07a1f;
-  --color-sun-soft: #fdf0e3;
-  --color-good: #166534;
-  --color-good-soft: #e7f6ec;
-  --color-flag: #9a3412;
-  --color-flag-soft: #fdeee6;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-ink: #15171a;
+  --color-muted: #454b54;
+  --color-rule: #c9d0da;
+  --color-desk: #e9eef4;
+  --color-sheet: #ffffff;
+  --color-act: #1f4fa3;
+  --color-act-dark: #163a7a;
+  --color-act-soft: #e6edf9;
+  --color-helper: #a84300;
+  --color-helper-soft: #fff1e6;
+  --color-held: #1e6b3a;
+  --color-held-soft: #e5f3ea;
+  --color-flag: #9b1c1c;
+  --color-flag-soft: #fbe9e9;
+  --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, Consolas, monospace;
 }
-html { background: var(--color-paper); color: var(--color-ink); font-size: 17px; }
-body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-@layer base { :focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; border-radius: 6px; } h1, h2, h3 { letter-spacing: -0.015em; } }
+html { background: var(--color-desk); color: var(--color-ink); font-size: 17px; }
+body { font-family: var(--font-sans); line-height: 1.5; font-size: 1.125rem; }
+@layer base {
+  :focus-visible { outline: 4px solid #e0a200; outline-offset: 2px; }
+  h1, h2, h3 { line-height: 1.2; }
+  a { text-underline-offset: 3px; }
+}
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .tabular { font-variant-numeric: tabular-nums; }
-.card { background: #fff; border: 1px solid var(--color-line); border-radius: 18px; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 12px; padding: .7rem 1.2rem; font-weight: 650; font-size: 1rem; transition: background .15s, border-color .15s; min-height: 48px; }
+.sheet { background: var(--color-sheet); border: 2px solid var(--color-ink); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 4px; padding: 0.75rem 1.25rem; font-weight: 700; font-size: 1rem; min-height: 52px; border: 2px solid transparent; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn-primary { background: var(--color-brand); color: #fff; }
-.btn-primary:hover:not(:disabled) { background: var(--color-brand-dark); }
-.btn-ghost { background: #fff; border: 1.5px solid var(--color-line); color: var(--color-ink); }
-.btn-ghost:hover:not(:disabled) { border-color: var(--color-brand); }
-.field { margin-top: .3rem; width: 100%; border: 1.5px solid var(--color-line); border-radius: 12px; background: #fff; padding: .6rem .8rem; font-size: 1.05rem; }
-@media print { header, footer, button, .no-print { display: none !important; } body { background: #fff; } }
+.btn-primary { background: var(--color-act); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--color-act-dark); text-decoration: underline; }
+.btn-plain { background: var(--color-sheet); border-color: var(--color-ink); color: var(--color-ink); }
+.btn-plain:hover:not(:disabled) { background: var(--color-act-soft); text-decoration: underline; }
+.btn-pick { background: var(--color-sheet); border-color: var(--color-ink); color: var(--color-ink); font-size: 1.15rem; }
+.btn-pick:hover { background: var(--color-act-soft); }
+.btn-pick[aria-pressed="true"] { background: var(--color-act); border-color: var(--color-act); color: #fff; }
+.field { margin-top: 0.25rem; width: 100%; min-height: 52px; border: 2px solid #6b7480; border-radius: 4px; background: #fff; padding: 0.5rem 0.75rem; font-size: 1.05rem; }
+/* The helper's block: an orange outlined box with its own heading, so the helper can find their part at a glance. */
+.helper { border: 2px solid var(--color-helper); background: var(--color-helper-soft); padding: 1rem; }
+.helper > .who, .you > .who { display: block; font-weight: 700; font-size: 1.05rem; margin-bottom: 0.25rem; }
+.helper > .who { color: var(--color-helper); }
+.you { border: 2px solid var(--color-rule); padding: 1rem; }
+.navlink { display: block; padding: 0.75rem 0.5rem; border-bottom: 4px solid transparent; }
+.navlink:hover { border-bottom-color: var(--color-act); }
+.navlink[aria-current="page"] { border-bottom-color: var(--color-ink); font-weight: 700; }
+@media (min-width: 640px) { .navlink { padding: 0.75rem 0.75rem; } }
+@media print {
+  header, footer, button, .no-print { display: none !important; }
+  html { background: #fff; font-size: 13pt; }
+  .sheet { border-width: 1px; }
+  main > div { max-width: none !important; padding: 0 !important; }
+  .print-plain { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

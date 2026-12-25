@@ -2,13 +2,13 @@
 import { apiFetch } from "@/lib/api-client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { BALANCE_STAGES, KEY_QUESTIONS, chairCutoff, type Answers, type Finding, type Sex } from "@/lib/steadi";
+import { BALANCE_STAGES, KEY_QUESTIONS, chairCutoff, nextSteps, type Answers, type Finding, type Sex } from "@/lib/steadi";
 import { TransitionDetector, BalanceMonitor } from "@/lib/detector";
 import { motionSupported, requestMotion, listenMotion, say, beep } from "@/lib/motion";
 import { Feet } from "@/components/Feet";
 
 type Result = { findings: Finding[]; summary: string; flags: number; chairCutoff: number | null; chairBelow: boolean | null; tandemFail: boolean | null; screenPositive: boolean };
-const STEPS = ["About you", "3 questions", "Chair stand", "Balance", "Your summary"];
+const STEPS = ["Before you start", "Three questions", "Chair stand", "Balance", "Summary for the doctor"];
 
 export default function Check() {
   const [step, setStep] = useState(0);
@@ -123,157 +123,232 @@ export default function Check() {
   const stageDone = times[stage] !== null;
   const stoppedEarly = stageDone && (times[stage] as number) < 10;
 
-  return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <ol className="no-print mb-6 flex flex-wrap gap-2" aria-label="Progress">
-        {STEPS.map((s, i) => <li key={s} aria-current={i === step ? "step" : undefined} className={`rounded-full px-3 py-1 text-sm font-semibold ${i === step ? "bg-brand text-white" : i < step ? "bg-brand-soft text-brand-dark" : "bg-white text-muted border border-line"}`}>{i + 1}. {s}</li>)}
-      </ol>
+  const reset = () => { setStep(0); setPhase("ready"); setStage(0); setTimes([null, null, null, null]); setBalPhase("ready"); setResult(null); };
 
+  return (
+    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[220px_1fr]">
+      <nav aria-label="Steps of the check" className="no-print">
+        <p className="font-bold lg:hidden">Step {step + 1} of {STEPS.length}: {STEPS[step]}</p>
+        <div className="mt-2 h-2 bg-rule lg:hidden" aria-hidden="true"><div className="h-2 bg-act" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} /></div>
+        <ol className="hidden border-t-2 border-ink lg:block">
+          {STEPS.map((s, i) => (
+            <li key={s} aria-current={i === step ? "step" : undefined} className={`flex items-center gap-3 border-b-2 border-rule py-3 ${i === step ? "font-bold" : i > step ? "text-muted" : ""}`}>
+              <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" className="shrink-0">
+                <rect x="1" y="1" width="20" height="20" fill={i === step ? "#1f4fa3" : "#fff"} stroke={i <= step ? "#15171a" : "#6b7480"} strokeWidth="2" />
+                {i < step && <path d="M5 11.5l4 4 8-9" fill="none" stroke="#15171a" strokeWidth="2.5" />}
+              </svg>
+              <span>{s}</span>
+              <span className="sr-only">{i < step ? "(done)" : i === step ? "(current)" : ""}</span>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <div className="min-w-0 max-w-3xl">
       {step === 0 && (
-        <section className="card space-y-5 p-6">
-          <h1 className="text-3xl font-bold">Before you start</h1>
-          <p className="text-muted">The check takes about 10 minutes: three questions, a 30-second chair stand and four balance positions. You need a sturdy chair without arms, against a wall, and a helper.</p>
+        <section className="sheet space-y-6 p-4 sm:p-8">
+          <h1 className="text-3xl font-bold sm:text-4xl">Before you start</h1>
+          <p>The check takes about 10 minutes: three questions, a 30-second chair stand and four balance positions. You need a sturdy chair without arms, pushed against a wall, and a helper.</p>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="font-semibold">Age<input className="field" type="number" inputMode="numeric" min={18} max={110} value={age} onChange={(e) => setAge(e.target.value)} /></label>
-            <label className="font-semibold">Sex (for the CDC score table)<select className="field" value={sex} onChange={(e) => setSex(e.target.value as "female" | "male")}><option value="female">Female</option><option value="male">Male</option></select></label>
+            <label className="font-bold">Age<input className="field num" type="number" inputMode="numeric" min={18} max={110} value={age} onChange={(e) => setAge(e.target.value)} /></label>
+            <label className="font-bold">Sex (for the CDC score table)<select className="field" value={sex} onChange={(e) => setSex(e.target.value as "female" | "male")}><option value="female">Female</option><option value="male">Male</option></select></label>
           </div>
-          <div className="rounded-xl bg-sun-soft p-4">
-            <label className="flex items-start gap-3 text-[17px]"><input type="checkbox" className="mt-1 h-5 w-5 accent-[#24694a]" checked={helper} onChange={(e) => setHelper(e.target.checked)} /><span><strong>Someone will stand right next to me</strong> during the chair stand and balance tests, ready to steady me. (CDC asks the tester to stand next to the person for safety.)</span></label>
+          <div className="helper">
+            <span className="who">Helper</span>
+            <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-6 w-6 shrink-0 accent-[#a84300]" checked={helper} onChange={(e) => setHelper(e.target.checked)} /><span><strong>I will stand right next to them</strong> during the chair stand and balance tests, ready to steady them. (CDC asks the tester to stand next to the person for safety.)</span></label>
           </div>
-          <div className="rounded-xl border border-line p-4">
-            <p className="font-semibold">Optional: let the phone help</p>
-            <p className="mt-1 text-sm text-muted">Hold the phone flat against your chest under your crossed arms, or put it in a front pocket or waistband. It counts stands and watches for foot movement. The helper&apos;s count is still the one that counts.</p>
+          <div className="you">
+            <span className="who">Optional: let the phone help</span>
+            <p>Hold the phone flat against your chest under your crossed arms, or put it in a front pocket or waistband. It counts stands and watches for foot movement. The helper&apos;s count is the one that goes on the sheet.</p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <button className="btn btn-ghost" onClick={enableSensor} disabled={sensor === "on"}>{sensor === "on" ? "Phone sensor on" : "Turn on the phone sensor"}</button>
-              {sensor === "unavailable" && <span className="text-sm text-flag">No motion sensor here (common on computers). You can do the check with the helper counting.</span>}
+              <button className="btn btn-plain" onClick={enableSensor} disabled={sensor === "on"}>{sensor === "on" ? "Phone sensor on" : "Turn on the phone sensor"}</button>
+              {sensor === "unavailable" && <span className="text-flag">No motion sensor here (common on computers). The helper can count instead.</span>}
             </div>
           </div>
-          <button className="btn btn-primary w-full" disabled={!helper || !ageOk} onClick={() => setStep(1)}>Next</button>
-          {!ageOk && <p className="text-sm text-flag">Enter an age between 18 and 110.</p>}
+          <button className="btn btn-primary w-full text-lg" disabled={!helper || !ageOk} onClick={() => setStep(1)}>Next: three questions</button>
+          {!helper && ageOk && <p className="text-muted">Tick the helper box to go on.</p>}
+          {!ageOk && <p className="text-flag">Enter an age between 18 and 110.</p>}
         </section>
       )}
 
       {step === 1 && (
-        <section className="card space-y-5 p-6">
-          <h1 className="text-3xl font-bold">Three questions</h1>
-          <p className="text-muted">The questions CDC asks doctors to ask every older adult once a year.</p>
-          {KEY_QUESTIONS.map((q) => (
-            <fieldset key={q.id} className="rounded-xl border border-line p-4">
-              <legend className="float-left w-full text-lg font-semibold">{q.text}</legend>
+        <section className="sheet space-y-6 p-4 sm:p-8">
+          <h1 className="text-3xl font-bold sm:text-4xl">Three questions</h1>
+          <p>The questions CDC asks doctors to ask every older adult once a year. Answer for the past 12 months.</p>
+          {KEY_QUESTIONS.map((q, n) => (
+            <fieldset key={q.id} className="border-t-2 border-rule pt-4">
+              <legend className="float-left w-full text-xl font-bold"><span className="num mr-2 text-muted">{n + 1}.</span>{q.text}</legend>
               <div className="clear-both grid grid-cols-2 gap-3 pt-3">
                 {[true, false].map((v) => (
-                  <button key={String(v)} aria-pressed={answers[q.id] === v} onClick={() => setAnswers((a) => ({ ...a, [q.id]: v }))}
-                    className={`btn ${answers[q.id] === v ? "btn-primary" : "btn-ghost"}`}>{v ? "Yes" : "No"}</button>
+                  <button key={String(v)} aria-pressed={answers[q.id] === v} onClick={() => setAnswers((a) => ({ ...a, [q.id]: v }))} className="btn btn-pick">{v ? "Yes" : "No"}</button>
                 ))}
               </div>
             </fieldset>
           ))}
-          <div className="flex gap-3"><button className="btn btn-ghost" onClick={() => setStep(0)}>Back</button><button className="btn btn-primary flex-1" disabled={Object.values(answers).some((v) => v === null)} onClick={() => setStep(2)}>Next</button></div>
+          <div className="flex gap-3"><button className="btn btn-plain" onClick={() => setStep(0)}>Back</button><button className="btn btn-primary flex-1 text-lg" disabled={Object.values(answers).some((v) => v === null)} onClick={() => setStep(2)}>Next: chair stand</button></div>
         </section>
       )}
 
       {step === 2 && (
-        <section className="card space-y-5 p-6">
-          <h1 className="text-3xl font-bold">30-second chair stand</h1>
+        <section className="sheet space-y-6 p-4 sm:p-8">
+          <h1 className="text-3xl font-bold sm:text-4xl">30-second chair stand</h1>
           {phase === "ready" && (
             <>
-              <ol className="list-decimal space-y-1 pl-6 text-[17px]">
-                <li>Sit in the middle of the chair, feet flat on the floor.</li>
-                <li>Cross your arms at the wrists, hands on the opposite shoulders, arms against your chest.</li>
-                <li>On &ldquo;Go&rdquo;, stand all the way up, then sit back down. Repeat for 30 seconds.</li>
-              </ol>
-              <p className="rounded-xl bg-sun-soft p-3 text-[15px]"><strong>Helper:</strong> stand next to the chair. Tap the big button (or press the space bar) each time they come to a full stand. If they need their arms to stand, stop: the score is 0.</p>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="you">
+                  <span className="who">You do</span>
+                  <ol className="list-decimal space-y-1 pl-6">
+                    <li>Sit in the middle of the chair, feet flat on the floor.</li>
+                    <li>Cross your arms at the wrists, hands on the opposite shoulders.</li>
+                    <li>On &ldquo;Go&rdquo;, stand all the way up, then sit back down. Keep going until &ldquo;Stop&rdquo;.</li>
+                  </ol>
+                </div>
+                <div className="helper">
+                  <span className="who">Helper does</span>
+                  <ul className="list-disc space-y-1 pl-6">
+                    <li>Stand next to the chair.</li>
+                    <li>Tap the big button (or press the space bar) each time they come to a full stand.</li>
+                    <li>If they need their arms to stand, stop. The score is 0.</li>
+                  </ul>
+                </div>
+              </div>
               <button className="btn btn-primary w-full text-lg" onClick={startChair}>Start: 3, 2, 1, Go</button>
+              <button className="btn btn-plain" onClick={() => setStep(3)}>Skip this test</button>
             </>
           )}
           {(phase === "count" || phase === "run") && (
             <div className="text-center">
-              <p className="text-6xl font-bold tabular" aria-live="off">{phase === "count" ? "Get ready" : `${Math.ceil(left)} s`}</p>
-              <button onClick={tap} disabled={phase !== "run"} className="mx-auto mt-6 flex h-48 w-48 flex-col items-center justify-center rounded-full bg-brand text-white shadow-lg disabled:opacity-50" aria-label="Tap for each full stand">
-                <span className="text-6xl font-bold tabular">{taps}</span><span className="text-lg">tap each stand</span>
+              <p className="num text-6xl font-bold" aria-live="off">{phase === "count" ? "Get ready" : `${Math.ceil(left)} s`}</p>
+              <div className="mx-auto mt-3 h-3 max-w-sm bg-rule" aria-hidden="true"><div className="h-3 bg-ink" style={{ width: `${(left / 30) * 100}%` }} /></div>
+              <p className="mt-6 font-bold text-helper">Helper: tap each full stand</p>
+              <button onClick={tap} disabled={phase !== "run"} className="mx-auto mt-2 flex h-52 w-52 flex-col items-center justify-center border-4 border-helper bg-helper text-white hover:bg-[#8a3700] disabled:opacity-50" aria-label="Tap for each full stand">
+                <span className="num text-7xl font-bold">{taps}</span><span className="text-lg">stands</span>
               </button>
-              {sensor === "on" && <p className="mt-4 text-lg text-muted">Phone count: <strong className="tabular text-ink">{phoneStands}</strong></p>}
+              {sensor === "on" && <p className="mt-4 text-lg text-muted">Phone count: <strong className="num text-ink">{phoneStands}</strong></p>}
             </div>
           )}
           {phase === "done" && (
             <div className="space-y-4">
-              <p className="text-xl">Helper count: <strong className="tabular">{taps}</strong>{sensor === "on" && <> · phone count: <strong className="tabular">{phoneStands}</strong></>}</p>
-              {sensor === "on" && taps > 0 && Math.abs(taps - phoneStands) >= 2 && <p className="rounded-lg bg-sun-soft p-3 text-[15px]">The counts differ. Trust the helper; the phone can miss quick stands.</p>}
-              <label className="block font-semibold">Number of full stands in 30 seconds<input className="field max-w-40" type="number" min={0} max={60} value={finalCount} onChange={(e) => setFinalCount(e.target.value)} /></label>
-              <label className="flex items-center gap-2"><input type="checkbox" className="h-5 w-5 accent-[#24694a]" checked={usedArms} onChange={(e) => setUsedArms(e.target.checked)} />Needed arms to stand up</label>
-              <div className="flex gap-3"><button className="btn btn-ghost" onClick={() => setPhase("ready")}>Redo</button><button className="btn btn-primary flex-1" onClick={() => setStep(3)}>Next: balance</button></div>
+              <p className="text-xl">Helper count: <strong className="num">{taps}</strong>{sensor === "on" && <> · phone count: <strong className="num">{phoneStands}</strong></>}</p>
+              {sensor === "on" && taps > 0 && Math.abs(taps - phoneStands) >= 2 && <p className="helper">The counts differ. Trust the helper; the phone can miss quick stands.</p>}
+              <label className="block font-bold">Number of full stands in 30 seconds<input className="field num max-w-40" type="number" min={0} max={60} value={finalCount} onChange={(e) => setFinalCount(e.target.value)} /></label>
+              <label className="flex min-h-12 items-center gap-3"><input type="checkbox" className="h-6 w-6 accent-[#1f4fa3]" checked={usedArms} onChange={(e) => setUsedArms(e.target.checked)} />Needed arms to stand up</label>
+              <div className="flex gap-3"><button className="btn btn-plain" onClick={() => setPhase("ready")}>Redo</button><button className="btn btn-primary flex-1 text-lg" onClick={() => setStep(3)}>Next: balance</button></div>
             </div>
           )}
-          {phase === "ready" && <button className="btn btn-ghost" onClick={() => setStep(3)}>Skip this test</button>}
         </section>
       )}
 
       {step === 3 && (
-        <section className="card space-y-5 p-6">
-          <h1 className="text-3xl font-bold">Balance: position {stage + 1} of 4</h1>
-          <div className="flex flex-col items-center gap-5 sm:flex-row">
+        <section className="sheet space-y-6 p-4 sm:p-8">
+          <h1 className="text-3xl font-bold sm:text-4xl">Balance: position <span className="num">{stage + 1}</span> of 4</h1>
+          <div className="flex flex-col items-start gap-6 sm:flex-row">
             <Feet stage={stage} />
-            <div>
-              <p className="text-2xl font-semibold">{BALANCE_STAGES[stage].name}</p>
-              <p className="mt-1 text-[17px]">{BALANCE_STAGES[stage].how} Hold for 10 seconds. You can hold your arms out or move your body, but don&apos;t move your feet. Eyes open, no cane or walker.</p>
-              <p className="mt-2 text-[15px] text-muted"><strong>Helper:</strong> hold their arm while they get into position, let go when they&apos;re steady, and stay ready to help.</p>
+            <div className="space-y-4">
+              <div className="you">
+                <span className="who">You do: {BALANCE_STAGES[stage].name.toLowerCase()}</span>
+                <p>{BALANCE_STAGES[stage].how} Hold for 10 seconds. You can hold your arms out or move your body, but don&apos;t move your feet. Eyes open, no cane or walker.</p>
+              </div>
+              <div className="helper">
+                <span className="who">Helper does</span>
+                <p>Hold their arm while they get into position, let go when they&apos;re steady, and stay ready to help. Press the red button if their feet move or they grab for support.</p>
+              </div>
             </div>
           </div>
           {balPhase === "ready" && <button className="btn btn-primary w-full text-lg" onClick={startStage}>Steady? Start 10 seconds</button>}
           {balPhase === "run" && (
             <div className="text-center">
-              <p className="text-6xl font-bold tabular" aria-live="off">{balLeft.toFixed(1)} s</p>
-              {moveFlag && <p className="mt-2 rounded-lg bg-sun-soft p-2">The phone felt a big movement. Did the feet move?</p>}
-              <button className="btn mt-4 w-full bg-flag text-lg text-white" onClick={feetMoved}>Feet moved or needed support</button>
+              <p className="num text-6xl font-bold" aria-live="off">{balLeft.toFixed(1)} s</p>
+              <div className="mx-auto mt-3 h-3 max-w-sm bg-rule" aria-hidden="true"><div className="h-3 bg-ink" style={{ width: `${(balLeft / 10) * 100}%` }} /></div>
+              {moveFlag && <p className="helper mt-4">The phone felt a big movement. Did the feet move?</p>}
+              <button className="btn mt-6 w-full bg-flag text-lg text-white hover:bg-[#7a1515] hover:underline" onClick={feetMoved}>Feet moved or needed support</button>
             </div>
           )}
           {balPhase === "stopped" && (
-            <div className="space-y-3">
-              <p className="text-xl">Held <strong className="tabular">{times[stage]?.toFixed(1)} s</strong>{sway[stage] !== null && <span className="text-muted"> · movement level {sway[stage]} mg</span>}</p>
-              {stoppedEarly ? <p className="rounded-lg bg-sun-soft p-3">Under 10 seconds, so the test stops here, as the CDC protocol says.</p> : stage < 3 ? <p>Well held. On to the next position.</p> : <p>All four positions done.</p>}
+            <div className="space-y-4">
+              <p className="text-xl">Held <strong className="num">{times[stage]?.toFixed(1)} s</strong>{sway[stage] !== null && <span className="text-muted"> · movement level <span className="num">{sway[stage]}</span> mg</span>}</p>
+              {stoppedEarly ? <p className="you">Under 10 seconds, so the test stops here, as the CDC protocol says.</p> : stage < 3 ? <p>Well held. On to the next position.</p> : <p>All four positions done.</p>}
               <div className="flex gap-3">
-                <button className="btn btn-ghost" onClick={() => { setTimes((t) => t.map((x, i) => (i === stage ? null : x))); setBalPhase("ready"); }}>Redo</button>
-                {!stoppedEarly && stage < 3 ? <button className="btn btn-primary flex-1" onClick={() => { setStage(stage + 1); setBalPhase("ready"); }}>Next position</button>
-                  : <button className="btn btn-primary flex-1" onClick={finish}>See my summary</button>}
+                <button className="btn btn-plain" onClick={() => { setTimes((t) => t.map((x, i) => (i === stage ? null : x))); setBalPhase("ready"); }}>Redo</button>
+                {!stoppedEarly && stage < 3 ? <button className="btn btn-primary flex-1 text-lg" onClick={() => { setStage(stage + 1); setBalPhase("ready"); }}>Next position</button>
+                  : <button className="btn btn-primary flex-1 text-lg" onClick={finish}>See the summary</button>}
               </div>
             </div>
           )}
-          {err && <p className="rounded-lg bg-flag-soft p-3 text-flag" role="alert">{err}</p>}
+          {err && <p className="bg-flag-soft p-3 text-flag" role="alert">{err}</p>}
         </section>
       )}
 
-      {step === 4 && result && (
-        <section className="space-y-5">
-          <div className="card p-6">
-            <p className="text-sm font-semibold uppercase tracking-wide text-brand">Your summary · {new Date().toLocaleDateString()}</p>
-            <h1 className="mt-1 text-3xl font-bold">{result.flags === 0 ? "No warning signs today" : `${result.flags} result${result.flags > 1 ? "s" : ""} to talk about with your doctor`}</h1>
-            <p className="mt-3 text-[17px]">{result.summary}</p>
-            <ul className="mt-4 space-y-2">
-              {result.findings.map((f, i) => (
-                <li key={i} className={`rounded-xl p-3 text-[16px] ${f.level === "flag" ? "bg-flag-soft" : f.level === "ok" ? "bg-good-soft" : "bg-paper"}`}>
-                  <span className={`mr-2 font-bold ${f.level === "flag" ? "text-flag" : f.level === "ok" ? "text-good" : "text-muted"}`}>{f.level === "flag" ? "Check" : f.level === "ok" ? "Good" : "Note"}</span>{f.text}
-                </li>
-              ))}
-            </ul>
-            <Glance stands={finalCount === "" ? null : usedArms ? 0 : Number(finalCount)} cutoff={chairCutoff(Number(age), sex as Sex)} times={times} />
-            <p className="mt-4 text-sm text-muted">Age {age}, {sex}. Chair stands: {finalCount || "not done"}{usedArms ? " (arms needed: scored 0)" : ""}. Balance held: {times.map((t, i) => `${i + 1}: ${t === null ? "–" : `${t}s`}`).join(", ")}.</p>
-          </div>
-          <div className="card p-6">
-            <h2 className="text-2xl font-bold">What helps</h2>
-            <ul className="mt-2 list-disc space-y-1 pl-6 text-[16px]">
-              <li>Strength and balance exercise. For people who can&apos;t hold the tandem stand, CDC suggests physical therapy for gait and balance or an evidence-based program such as Tai Chi.</li>
-              <li>Ask your doctor what might be raising your risk and what to do about it; bring this summary.</li>
-              <li>Repeat this check every few months: SteadyHome keeps your results on this device so you can see the trend.</li>
-            </ul>
-          </div>
-          <div className="no-print flex flex-wrap gap-3">
-            <button className="btn btn-primary" onClick={() => window.print()}>Print for my doctor</button>
-            <Link className="btn btn-ghost" href="/history">See my progress</Link>
-            <button className="btn btn-ghost" onClick={() => { setStep(0); setPhase("ready"); setStage(0); setTimes([null, null, null, null]); setBalPhase("ready"); setResult(null); }}>Start again</button>
-          </div>
-        </section>
-      )}
+      {step === 4 && result && <Summary result={result} age={age} sex={sex} answers={answers} finalCount={finalCount} usedArms={usedArms} times={times} onRestart={reset} />}
+      </div>
     </div>
+  );
+}
+
+type Row = { test: string; result: string; line: string; level: Finding["level"] };
+
+function Summary({ result, age, sex, answers, finalCount, usedArms, times, onRestart }: { result: Result; age: string; sex: "female" | "male"; answers: Answers; finalCount: string; usedArms: boolean; times: (number | null)[]; onRestart: () => void }) {
+  const yes = KEY_QUESTIONS.filter((q) => answers[q.id]).map((q) => ({ fell: "fallen", unsteady: "unsteady", worry: "worried" }[q.id]));
+  const stands = finalCount === "" ? null : usedArms ? 0 : Number(finalCount);
+  let held = 0; while (held < 4 && times[held] !== null && (times[held] as number) >= 10) held++;
+  const rows: Row[] = [
+    { test: "Three key questions", result: yes.length ? `Yes to ${yes.length} of 3 (${yes.join(", ")})` : "No to all 3", line: "Any yes", level: yes.length ? "flag" : "ok" },
+    {
+      test: "30-second chair stand", result: stands === null ? "Not done" : `${stands} stands${usedArms ? " (arms needed, scored 0)" : ""}`,
+      line: result.chairCutoff === null ? "No CDC line for this age" : `Under ${result.chairCutoff} for ${sex === "male" ? "men" : "women"} this age`,
+      level: result.chairBelow === null ? (usedArms ? "flag" : "info") : result.chairBelow ? "flag" : "ok",
+    },
+    {
+      test: "4-stage balance", result: times.every((t) => t === null) ? "Not done" : `Held ${held} of 4${held < 4 && times[held] !== null ? `; position ${held + 1}: ${(times[held] as number).toFixed(1)} s` : ""}`,
+      line: "Tandem stand (position 3) under 10 s", level: result.tandemFail === null ? "info" : result.tandemFail ? "flag" : "ok",
+    },
+  ];
+  const steps = nextSteps({ answers, chairBelow: result.chairBelow, tandemFail: result.tandemFail, usedArms, flags: result.flags });
+  const mark = (l: Finding["level"]) => (l === "flag" ? <span className="font-bold text-flag">Talk about it</span> : l === "ok" ? <span className="font-bold text-held">Fine</span> : <span className="text-muted">No score</span>);
+  return (
+    <section className="space-y-8">
+      <div className="sheet p-4 sm:p-8">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink pb-3">
+          <p className="text-lg font-bold">SteadyHome fall-risk check</p>
+          <p className="num">{new Date().toLocaleDateString()} · age {age}, {sex}</p>
+        </div>
+        <h1 className="mt-4 text-3xl font-bold sm:text-4xl">{result.flags === 0 ? "No warning signs today" : `${result.flags} result${result.flags > 1 ? "s" : ""} to talk about with your doctor`}</h1>
+        <p className="mt-3 text-lg">{result.summary}</p>
+        <div className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label="Results table">
+          <table className="w-full min-w-[560px] text-left">
+            <caption className="sr-only">Results of each test against the CDC line</caption>
+            <thead><tr className="border-b-2 border-ink"><th className="py-2 pr-3">Test</th><th className="py-2 pr-3">Result</th><th className="py-2 pr-3">CDC line for higher risk</th><th className="py-2">Meaning</th></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.test} className={`border-b-2 border-rule align-top ${r.level === "flag" ? "bg-flag-soft print-plain" : ""}`}>
+                  <th scope="row" className="py-3 pr-3 font-bold">{r.test}</th><td className="py-3 pr-3">{r.result}</td><td className="py-3 pr-3">{r.line}</td><td className="whitespace-nowrap py-3">{mark(r.level)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <Glance stands={stands} cutoff={chairCutoff(Number(age), sex as Sex)} times={times} />
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <div>
+            <h2 className="border-b-2 border-ink pb-2 text-xl font-bold">{result.flags ? "Ask your doctor" : "For your next check-up"}</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-6">
+              {steps.filter((s) => s.for === "doctor").map((s) => <li key={s.text}>{s.text}</li>)}
+              {!steps.some((s) => s.for === "doctor") && <li>Nothing to raise from today&apos;s check. Mention it if anything changes, such as a fall or feeling unsteady.</li>}
+            </ul>
+          </div>
+          <div>
+            <h2 className="border-b-2 border-ink pb-2 text-xl font-bold">At home</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-6">{steps.filter((s) => s.for === "home").map((s) => <li key={s.text}>{s.text}</li>)}</ul>
+          </div>
+        </div>
+        <p className="mt-6 text-[16px] text-muted">A screening aid based on the CDC STEADI materials, not a diagnosis. Scores come from the helper&apos;s count and the timer.</p>
+      </div>
+      <div className="no-print flex flex-wrap gap-3">
+        <button className="btn btn-primary text-lg" onClick={() => window.print()}>Print for my doctor</button>
+        <Link className="btn btn-plain" href="/history">See my progress</Link>
+        <button className="btn btn-plain" onClick={onRestart}>Start again</button>
+      </div>
+    </section>
   );
 }
 
@@ -281,34 +356,30 @@ export default function Check() {
 function Glance({ stands, cutoff, times }: { stands: number | null; cutoff: number | null; times: (number | null)[] }) {
   const max = Math.max(20, (cutoff ?? 0) + 6, stands ?? 0);
   return (
-    <div className="mt-5 grid gap-5 sm:grid-cols-2" aria-hidden="true">
+    <div className="mt-8 grid gap-6 sm:grid-cols-2" aria-hidden="true">
       <div>
-        <p className="text-sm font-semibold">Chair stands in 30 seconds</p>
-        <div className="relative mt-2 h-6 rounded-full bg-paper">
-          {stands !== null && (
-            <div className={`h-6 rounded-full ${cutoff !== null && stands < cutoff ? "bg-flag/70" : "bg-brand"}`} style={{ width: `${Math.max(3, (stands / max) * 100)}%` }} />
-          )}
-          {cutoff !== null && (
-            <div className="absolute inset-y-[-4px] w-0.5 bg-ink" style={{ left: `${(cutoff / max) * 100}%` }} />
-          )}
-        </div>
-        <p className="mt-1 text-xs text-muted tabular">
-          {stands ?? "not done"}{cutoff !== null && <> · below average for your age and sex: under {cutoff} (black line)</>}
-        </p>
+        <p className="font-bold">Chair stands in 30 seconds</p>
+        <svg viewBox="0 0 300 52" className="mt-2 block h-auto w-full">
+          <rect x="0" y="8" width="300" height="20" fill="#e9eef4" />
+          {stands !== null && <rect x="0" y="8" width={Math.max(4, (stands / max) * 300)} height="20" fill={cutoff !== null && stands < cutoff ? "#9b1c1c" : "#1f4fa3"} />}
+          {cutoff !== null && <><rect x={(cutoff / max) * 300 - 1.5} y="2" width="3" height="32" fill="#15171a" /><text x={(cutoff / max) * 300} y="49" fontSize="12" textAnchor="middle" fill="#15171a">CDC line {cutoff}</text></>}
+        </svg>
+        <p className="num mt-1 text-[16px]">{stands ?? "not done"}</p>
       </div>
       <div>
-        <p className="text-sm font-semibold">Balance: seconds held (goal 10)</p>
-        <div className="mt-2 grid grid-cols-4 gap-1.5">
+        <p className="font-bold">Balance: seconds held (goal 10)</p>
+        <div className="mt-2 grid grid-cols-4 gap-2">
           {BALANCE_STAGES.map((b, i) => {
             const t = times[i];
-            const full = t !== null && t >= 10;
+            const h = t === null ? 0 : Math.min(1, t / 10);
             return (
-              <div key={b.n} className="rounded-lg bg-paper p-1.5 text-center">
-                <div className="mx-auto h-10 w-3 overflow-hidden rounded-full bg-line">
-                  <div className={`w-3 ${full ? "bg-brand" : "bg-flag/70"}`} style={{ height: `${t === null ? 0 : Math.min(100, (t / 10) * 100)}%`, marginTop: `${t === null ? 40 : 40 - Math.min(40, (t / 10) * 40)}px` }} />
-                </div>
-                <p className="mt-1 text-xs tabular">{t === null ? "–" : `${t}s`}</p>
-                <p className="text-[11px] text-muted">{b.n}</p>
+              <div key={b.n} className="text-center">
+                <svg viewBox="0 0 40 48" className="mx-auto block h-12 w-10">
+                  <rect x="12" y="0" width="16" height="48" fill="#e9eef4" />
+                  <rect x="12" y={48 - h * 48} width="16" height={h * 48} fill={t !== null && t >= 10 ? "#1e6b3a" : "#9b1c1c"} />
+                </svg>
+                <p className="num mt-1 text-[16px]">{t === null ? "–" : `${t}s`}</p>
+                <p className="text-[14px] text-muted">Position {b.n}</p>
               </div>
             );
           })}

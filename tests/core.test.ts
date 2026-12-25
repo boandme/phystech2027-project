@@ -71,3 +71,27 @@ describe("STEADI scoring", () => {
     expect(r.chairBelow).toBeNull(); expect(r.findings[1].text).toMatch(/no cutoff/);
   });
 });
+
+describe("next steps", () => {
+  it("builds doctor questions from each finding", async () => {
+    const { nextSteps } = await import("@/lib/steadi");
+    const all = nextSteps({ answers: { fell: true, unsteady: true, worry: false }, chairBelow: true, tandemFail: true, flags: 3 });
+    const doc = all.filter((s) => s.for === "doctor").map((s) => s.text).join(" ");
+    expect(doc).toMatch(/about the fall/);
+    expect(doc).toMatch(/strength and balance program/);
+    expect(doc).toMatch(/tandem stand/);
+    expect(doc).toMatch(/medicines/);
+    expect(all.at(-1)?.text).toMatch(/Repeat the check/);
+  });
+  it("gives no doctor questions when nothing is flagged", async () => {
+    const { nextSteps } = await import("@/lib/steadi");
+    const s = nextSteps({ answers: { fell: false, unsteady: false, worry: false }, chairBelow: false, tandemFail: false, flags: 0 });
+    expect(s.every((x) => x.for === "home")).toBe(true);
+    expect(s).toHaveLength(2);
+  });
+  it("counts needing arms as a weak chair stand", async () => {
+    const { nextSteps } = await import("@/lib/steadi");
+    const s = nextSteps({ answers: { fell: false, unsteady: false, worry: false }, chairBelow: null, tandemFail: null, usedArms: true, flags: 1 });
+    expect(s.some((x) => /chair-stand/.test(x.text))).toBe(true);
+  });
+});

@@ -63,34 +63,37 @@ export default function Demo() {
     <div className="mx-auto max-w-5xl px-4 py-8">
       <h1 className="text-4xl font-bold">See the sensor at work</h1>
       <p className="mt-2 max-w-3xl text-muted">A real recording from a public research dataset: a volunteer with a phone on the waist stands, sits down, sits, then stands up again. This volunteer was held out when the detector was tuned. Press play to run SteadyHome&apos;s detector on it, sample by sample, exactly as it runs on a phone.</p>
-      <div className="card mt-6 p-5">
+      <div className="sheet mt-6 p-4 sm:p-6">
         <div className="no-print mb-3 flex flex-wrap items-center gap-3">
           <button className="btn btn-primary" onClick={() => (pos >= N ? (reset(), setTimeout(() => setPlaying(true), 50)) : setPlaying(!playing))}>{playing ? "Pause" : pos >= N ? "Replay" : pos > 0 ? "Resume" : "Play"}</button>
-          <label className="flex items-center gap-2 text-sm">Speed
-            <select className="rounded-lg border border-line px-2 py-1" value={speed} onChange={(e) => setSpeed(Number(e.target.value))}><option value={1}>1×</option><option value={4}>4×</option><option value={10}>10×</option></select>
+          <label className="flex items-center gap-2 text-[16px]">Speed
+            <select className="field mt-0 w-auto" value={speed} onChange={(e) => setSpeed(Number(e.target.value))}><option value={1}>1×</option><option value={4}>4×</option><option value={10}>10×</option></select>
           </label>
-          <button className="btn btn-ghost" onClick={reset}>Reset</button>
-          <span className="text-sm text-muted tabular">{(pos / rec.fs).toFixed(1)} s of {(N / rec.fs).toFixed(0)} s</span>
+          <button className="btn btn-plain" onClick={reset}>Reset</button>
+          <span className="text-[16px] text-muted num">{(pos / rec.fs).toFixed(1)} s of {(N / rec.fs).toFixed(0)} s</span>
         </div>
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Detector score over time with labelled activities and detected transitions">
           {rec.labels.map((l, i) => (
             <g key={i}><rect x={x(l.start)} y={T} width={x(l.end) - x(l.start)} height={H - T - B} fill={ACT[l.act]?.color ?? "#fff"} />
-              <text x={(x(l.start) + x(l.end)) / 2} y={H - B + 16} textAnchor="middle" fontSize="12" fill="#47554e">{ACT[l.act]?.name}</text></g>
+              <text x={(x(l.start) + x(l.end)) / 2} y={H - B + 16} textAnchor="middle" fontSize="12" fill="#454b54">{ACT[l.act]?.name}</text></g>
           ))}
-          <line x1={L} x2={W - 10} y1={y(2)} y2={y(2)} stroke="#e07a1f" strokeDasharray="5 4" />
-          <text x={W - 14} y={y(2) - 5} textAnchor="end" fontSize="12" fill="#47554e">trigger level</text>
-          {[0, 2, 4, 6].map((v) => <text key={v} x={L - 6} y={y(v) + 4} textAnchor="end" fontSize="11" fill="#47554e">{v}</text>)}
-          <text x={L} y={H - 6} fontSize="12" fill="#47554e">Labels from the dataset (orange = real transitions). Line = detector score (tilt + movement). Dots = detections.</text>
-          <path d={scores.map((v, i) => `${i ? "L" : "M"}${x(i * 5).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} fill="none" stroke="#24694a" strokeWidth={2} />
-          {events.map((e) => <g key={e}><circle cx={x(e)} cy={y(Math.min(5.6, scores[Math.floor(e / 5)] ?? 3))} r={8} fill="#e07a1f" stroke="#fff" strokeWidth={2} /></g>)}
+          <line x1={L} x2={W - 10} y1={y(2)} y2={y(2)} stroke="#a84300" strokeDasharray="5 4" />
+          <text x={W - 14} y={y(2) - 5} textAnchor="end" fontSize="12" fill="#454b54">trigger level</text>
+          {[0, 2, 4, 6].map((v) => <text key={v} x={L - 6} y={y(v) + 4} textAnchor="end" fontSize="11" fill="#454b54">{v}</text>)}
+          <text x={L} y={H - 6} fontSize="12" fill="#454b54">Labels from the dataset (orange = real transitions). Line = detector score (tilt + movement). Dots = detections.</text>
+          <path d={scores.map((v, i) => `${i ? "L" : "M"}${x(i * 5).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} fill="none" stroke="#1f4fa3" strokeWidth={2} />
+          {events.map((e) => <g key={e}><circle cx={x(e)} cy={y(Math.min(5.6, scores[Math.floor(e / 5)] ?? 3))} r={8} fill="#a84300" stroke="#fff" strokeWidth={2} /></g>)}
         </svg>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl bg-paper p-3"><p className="text-sm text-muted">Transitions in the labels</p><p className="text-3xl font-bold tabular">{trans.length}</p></div>
-          <div className="rounded-xl bg-paper p-3"><p className="text-sm text-muted">Detected so far</p><p className="text-3xl font-bold tabular text-brand">{events.length}</p></div>
-          <div className="rounded-xl bg-paper p-3"><p className="text-sm text-muted">False alarms so far</p><p className="text-3xl font-bold tabular">{events.filter((e) => !trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length}</p></div>
-        </div>
-        <div className="no-print mt-4 flex flex-wrap items-center gap-3"><button className="btn btn-ghost" onClick={checkServer}>Analyse the whole recording at once</button>{server && <p className="text-[15px]">{server}</p>}</div>
-        <p className="mt-3 text-xs text-muted">{rec.source}. Reyes-Ortiz J, Anguita D, Oneto L, Parra X (2015), Smartphone-Based Recognition of Human Activities and Postural Transitions, UCI Machine Learning Repository, doi:10.24432/C54G7M.</p>
+        <table className="mt-4 w-full max-w-md text-left">
+          <caption className="sr-only">Detector tally</caption>
+          <tbody>
+            <tr className="border-b-2 border-rule"><th scope="row" className="py-2 pr-4 font-normal">Transitions in the labels</th><td className="num py-2 text-right text-2xl font-bold">{trans.length}</td></tr>
+            <tr className="border-b-2 border-rule"><th scope="row" className="py-2 pr-4 font-normal">Detected so far</th><td className="num py-2 text-right text-2xl font-bold text-act">{events.length}</td></tr>
+            <tr className="border-b-2 border-rule"><th scope="row" className="py-2 pr-4 font-normal">False alarms so far</th><td className="num py-2 text-right text-2xl font-bold">{events.filter((e) => !trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length}</td></tr>
+          </tbody>
+        </table>
+        <div className="no-print mt-4 flex flex-wrap items-center gap-3"><button className="btn btn-plain" onClick={checkServer}>Analyse the whole recording at once</button>{server && <p className="text-[15px]">{server}</p>}</div>
+        <p className="mt-3 text-[15px] text-muted">{rec.source}. Reyes-Ortiz J, Anguita D, Oneto L, Parra X (2015), Smartphone-Based Recognition of Human Activities and Postural Transitions, UCI Machine Learning Repository, doi:10.24432/C54G7M.</p>
       </div>
     </div>
   );

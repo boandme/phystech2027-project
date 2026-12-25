@@ -65,3 +65,27 @@ export function score(inp: Input) {
     : "Some results point to a higher risk of falling. That is common and often improvable: share this summary with your doctor or a physical therapist, who can look for possible causes and suggest strength and balance exercise.";
   return { screenPositive: screen, chairCutoff: cut, chairBelow, tandemFail, flags, findings, summary };
 }
+
+export type Step = { for: "doctor" | "home"; text: string };
+
+/**
+ * What to do after the check, built from the results. Phrased as questions to bring and things to do at home,
+ * drawn from the actions the CDC STEADI materials list for people who screen at risk; never a diagnosis.
+ */
+export function nextSteps(r: { answers: Answers; chairBelow: boolean | null; tandemFail: boolean | null; usedArms?: boolean; flags: number }): Step[] {
+  const s: Step[] = [];
+  if (r.answers.fell) s.push({ for: "doctor", text: "Tell your doctor about the fall: when it happened, what you were doing, and whether you were hurt." });
+  if (r.chairBelow || r.usedArms) s.push({ for: "doctor", text: "Your chair-stand score was below average for your age. Ask whether a strength and balance program or physical therapy would help." });
+  if (r.tandemFail) s.push({ for: "doctor", text: "You couldn't hold the tandem stand for 10 seconds. Ask about physical therapy for gait and balance, or an evidence-based program such as Tai Chi." });
+  if (r.answers.unsteady || r.answers.worry) s.push({ for: "doctor", text: "You feel unsteady or worry about falling. Say so, even if you haven't fallen: it is one of the three questions CDC asks doctors to cover." });
+  if (r.flags > 0) {
+    s.push({ for: "doctor", text: "Ask whether any of your medicines can make you dizzy or sleepy, and bring the list or the bottles." });
+    s.push({ for: "doctor", text: "Ask when your eyes and feet were last checked, and about vitamin D." });
+    s.push({ for: "home", text: "Clear the walkways, light the stairs, and put grab bars by the toilet and in the shower." });
+    s.push({ for: "home", text: "Bring this sheet to your next appointment, or ask for one sooner." });
+  } else {
+    s.push({ for: "home", text: "Stay active: walking, and exercise that works strength and balance." });
+  }
+  s.push({ for: "home", text: "Repeat the check in a few months, at the same time of day, with the same chair." });
+  return s;
+}

@@ -1,49 +1,81 @@
 import Link from "next/link";
 import v from "@/data/validation.json";
-import { Logo } from "@/components/Logo";
 import { Feet } from "@/components/Feet";
+import { BALANCE_STAGES, nextSteps, score, type Input } from "@/lib/steadi";
+
+// An example check, scored by the same code the check uses.
+const EXAMPLE: Input = { age: 76, sex: "female", answers: { fell: true, unsteady: false, worry: true }, chairStands: 8, balance: [10, 10, 6.2, null] };
 
 export default function Home() {
+  const r = score(EXAMPLE);
+  const ask = nextSteps({ answers: EXAMPLE.answers, chairBelow: r.chairBelow, tandemFail: r.tandemFail, flags: r.flags }).filter((s) => s.for === "doctor").slice(0, 3);
+  const rows = [
+    ["Three key questions", "Yes to 2 of 3 (fallen, worried)", true],
+    ["30-second chair stand", `${EXAMPLE.chairStands} stands; CDC line ${r.chairCutoff}`, r.chairBelow],
+    ["4-stage balance", "Held 2 of 4; tandem 6.2 s", r.tandemFail],
+  ] as const;
   return (
     <div>
-      <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pb-10 pt-10 sm:pt-16 lg:grid-cols-[1.15fr_1fr]">
-        <div>
-          <div className="flex items-center gap-3"><Logo size={52} /><span className="text-3xl font-bold tracking-tight">SteadyHome</span></div>
-          <h1 className="mt-5 text-4xl font-bold leading-tight sm:text-5xl">A 10-minute fall-risk check you can do at home.</h1>
-          <p className="mt-5 max-w-xl text-xl text-muted">More than one in four people aged 65 and older fall each year, and fewer than half tell their doctor (CDC). SteadyHome walks you and a helper through the same strength and balance checks doctors use, scores them, and gives you a one-page summary to take to your next appointment.</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/check" className="btn btn-primary px-7 text-lg">Start the check</Link>
-            <Link href="/demo" className="btn btn-ghost px-7 text-lg">See the phone sensor</Link>
+      <section className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 pb-12 pt-8 sm:pt-12 lg:grid-cols-[1fr_1fr] lg:gap-12">
+        <div className="min-w-0">
+          <h1 className="text-4xl font-bold sm:text-5xl">A 10-minute fall-risk check you can do at home</h1>
+          <p className="mt-4 text-xl">For older adults and the family member who helps them. SteadyHome reads out the same three questions, chair stand and balance test doctors use (CDC STEADI), times them, scores them, and prints a sheet to take to the next appointment.</p>
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <Link href="/check" className="btn btn-primary px-8 text-lg">Start the check</Link>
+            <Link href="/demo" className="py-3 font-bold text-act underline hover:decoration-2">See the phone sensor</Link>
           </div>
-          <p className="mt-4 text-[15px] text-muted">Free, no account. Have someone stand next to you during the tests.</p>
+          <p className="mt-4 text-muted">You need a sturdy chair without arms, about 10 minutes, and someone to stand next to you. Free, no account, nothing leaves this device.</p>
         </div>
-        <div className="card min-w-0 p-6">
-          <h2 className="text-xl font-semibold">What you&apos;ll do</h2>
-          <ol className="mt-4 space-y-4">
-            <li className="flex gap-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-lg font-bold text-brand-dark">1</span><div><p className="font-semibold">Three questions</p><p className="text-[15px] text-muted">Have you fallen in the past year? Do you feel unsteady? Do you worry about falling?</p></div></li>
-            <li className="flex gap-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-lg font-bold text-brand-dark">2</span><div><p className="font-semibold">30-second chair stand</p><p className="text-[15px] text-muted">Leg strength and endurance. A voice says &ldquo;Go&rdquo; and &ldquo;Stop&rdquo;; your helper taps each stand and the phone counts too.</p></div></li>
-            <li className="flex gap-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-lg font-bold text-brand-dark">3</span><div><p className="font-semibold">4-stage balance test</p><p className="text-[15px] text-muted">Four positions, 10 seconds each, timed for you, with the phone watching for a step.</p><div className="mt-2 flex flex-wrap gap-2">{[0, 1, 2, 3].map((s) => <div key={s} className="scale-75 origin-left -mr-6"><Feet stage={s} /></div>)}</div></div></li>
-          </ol>
+
+        <figure className="sheet min-w-0 p-4 sm:p-6" aria-labelledby="ex-cap">
+          <figcaption id="ex-cap" className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink pb-2">
+            <span className="font-bold">Example summary sheet</span><span className="text-[16px] text-muted">age 76, female</span>
+          </figcaption>
+          <p className="mt-3 text-xl font-bold">{r.flags} results to talk about with your doctor</p>
+          <table className="mt-3 w-full text-left text-[17px]">
+            <caption className="sr-only">Example results</caption>
+            <tbody>
+              {rows.map(([t, res, flag]) => (
+                <tr key={t} className="border-b-2 border-rule align-top"><th scope="row" className="py-2 pr-3 font-bold">{t}</th><td className="py-2 pr-3">{res}</td><td className={`whitespace-nowrap py-2 font-bold ${flag ? "text-flag" : "text-held"}`}>{flag ? "Talk about it" : "Fine"}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-4 font-bold">Ask your doctor</p>
+          <ul className="mt-1 list-disc space-y-1 pl-6 text-[17px]">{ask.map((s) => <li key={s.text}>{s.text}</li>)}</ul>
+        </figure>
+      </section>
+
+      <section className="border-y-2 border-ink bg-sheet">
+        <div className="mx-auto max-w-6xl px-4 py-12">
+          <h2 className="text-3xl font-bold">What happens in the check</h2>
+          <div className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label="Parts of the check">
+            <table className="w-full min-w-[640px] text-left">
+              <caption className="sr-only">Each part of the check, what the person does and what the helper does</caption>
+              <thead><tr className="border-b-2 border-ink"><th className="py-2 pr-4">Part</th><th className="py-2 pr-4">You do</th><th className="py-2 text-helper">Helper does</th></tr></thead>
+              <tbody>
+                <tr className="border-b-2 border-rule align-top"><th scope="row" className="py-3 pr-4">Three questions<span className="block font-normal text-muted">1 minute</span></th><td className="py-3 pr-4">Answer yes or no: fallen in the past year, feel unsteady, worry about falling.</td><td className="py-3">Reads them out if that helps.</td></tr>
+                <tr className="border-b-2 border-rule align-top"><th scope="row" className="py-3 pr-4">Chair stand<span className="block font-normal text-muted">30 seconds</span></th><td className="py-3 pr-4">Arms crossed, stand up fully and sit down as many times as you can between &ldquo;Go&rdquo; and &ldquo;Stop&rdquo;.</td><td className="py-3">Stands beside the chair and taps a large button for each full stand.</td></tr>
+                <tr className="border-b-2 border-rule align-top">
+                  <th scope="row" className="py-3 pr-4">Balance<span className="block font-normal text-muted">4 × 10 seconds</span></th>
+                  <td className="py-3 pr-4">Hold four foot positions, each harder than the last. The test stops at the first one you can&apos;t hold.
+                    <span className="mt-3 flex flex-wrap gap-2" aria-hidden="true">{BALANCE_STAGES.map((b, i) => <span key={b.n} className="origin-top-left scale-75 -mb-8 -mr-7"><Feet stage={i} /></span>)}</span>
+                  </td>
+                  <td className="py-3">Holds your arm into position, lets go, and presses a button if your feet move.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
-      <section className="border-y border-line bg-white">
-        <div className="mx-auto grid max-w-6xl gap-4 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            ["1 in 4+", "people aged 65 and older fall each year (CDC)"],
-            ["4.5 million", "emergency department visits a year for falls among older people (CDC)"],
-            [`${(v.test.recall * 100).toFixed(0)}%`, `of real sit-to-stand and stand-to-sit movements detected by the phone, on volunteers it was never tuned on`],
-            ["Nothing", "stored on a server: results stay on your device, ready to print"],
-          ].map(([n, t]) => <div key={t} className="rounded-xl bg-paper p-4"><p className="text-3xl font-bold tabular text-brand-dark">{n}</p><p className="mt-1 text-[15px] text-muted">{t}</p></div>)}
+
+      <section className="mx-auto grid max-w-6xl gap-8 px-4 py-12 lg:grid-cols-2 lg:gap-12">
+        <div>
+          <h2 className="text-3xl font-bold">Why do it</h2>
+          <p className="mt-4">More than one in four people aged 65 and older fall each year, fewer than half tell their doctor, and falls lead to about 4.5 million emergency department visits a year among older people (CDC). The checks take minutes but mostly happen in clinics, if at all.</p>
         </div>
-      </section>
-      <section className="mx-auto max-w-6xl px-4 py-12">
-        <h2 className="text-3xl font-bold">Built for the people who use it</h2>
-        <div className="mt-6 grid gap-5 md:grid-cols-3">
-          {[
-            ["Large and calm", "Big type, big buttons, spoken prompts and beeps, and one thing on the screen at a time."],
-            ["Safe by design", "The check won't start until you confirm a helper is beside you, follows the CDC stopping rules, and never pushes past a failed position."],
-            ["Honest about the phone", "The helper's count is the score. The phone assists, and the accuracy page shows where it falls short."],
-          ].map(([h, p]) => <div key={h} className="card p-5"><h3 className="text-xl font-semibold">{h}</h3><p className="mt-2 text-muted">{p}</p></div>)}
+        <div>
+          <h2 className="text-3xl font-bold">What the phone does</h2>
+          <p className="mt-4">Held against the chest or worn at the waist, it counts stands and watches for a step. On research volunteers it was never tuned on, it found <strong className="num">{(v.test.recall * 100).toFixed(0)}%</strong> of real sit-to-stand and stand-to-sit movements. The helper&apos;s count is still the score. <Link href="/accuracy" className="font-bold text-act underline hover:decoration-2">How accurate is it?</Link></p>
         </div>
       </section>
     </div>

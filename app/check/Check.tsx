@@ -303,6 +303,8 @@ function Summary({ result, age, sex, answers, finalCount, usedArms, times, onRes
       line: "Tandem stand (position 3) under 10 s", level: result.tandemFail === null ? "info" : result.tandemFail ? "flag" : "ok",
     },
   ];
+  const nd = new Date(); nd.setMonth(nd.getMonth() + 3);
+  const next = nd.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
   const steps = nextSteps({ answers, chairBelow: result.chairBelow, tandemFail: result.tandemFail, usedArms, flags: result.flags });
   const mark = (l: Finding["level"]) => (l === "flag" ? <span className="font-bold text-flag">Talk about it</span> : l === "ok" ? <span className="font-bold text-held">Fine</span> : <span className="text-muted">No score</span>);
   return (
@@ -338,7 +340,7 @@ function Summary({ result, age, sex, answers, finalCount, usedArms, times, onRes
           </div>
           <div>
             <h2 className="border-b-2 border-ink pb-2 text-xl font-bold">At home</h2>
-            <ul className="mt-3 list-disc space-y-2 pl-6">{steps.filter((s) => s.for === "home").map((s) => <li key={s.text}>{s.text}</li>)}</ul>
+            <ul className="mt-3 list-disc space-y-2 pl-6">{steps.filter((s) => s.for === "home").map((s) => <li key={s.text}>{s.text}{/^Repeat the check/.test(s.text) && <> Next check: around <strong>{next}</strong>.</>}</li>)}</ul>
           </div>
         </div>
         <p className="mt-6 text-[16px] text-muted">A screening aid based on the CDC STEADI materials, not a diagnosis. Scores come from the helper&apos;s count and the timer.</p>

@@ -48,19 +48,19 @@ export default function Home() {
       <section className="border-y-2 border-ink bg-sheet">
         <div className="mx-auto max-w-6xl px-4 py-12">
           <h2 className="text-3xl font-bold">What happens in the check</h2>
-          <div className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label="Parts of the check">
-            <table className="w-full min-w-[640px] text-left">
+          <div className="mt-6">
+            <table className="stack-table w-full text-left">
               <caption className="sr-only">Each part of the check, what the person does and what the helper does</caption>
               <thead><tr className="border-b-2 border-ink"><th className="py-2 pr-4">Part</th><th className="py-2 pr-4">You do</th><th className="py-2 text-helper">Helper does</th></tr></thead>
               <tbody>
-                <tr className="border-b-2 border-rule align-top"><th scope="row" className="py-3 pr-4">Three questions<span className="block font-normal text-muted">1 minute</span></th><td className="py-3 pr-4">Answer yes or no: fallen in the past year, feel unsteady, worry about falling.</td><td className="py-3">Reads them out if that helps.</td></tr>
-                <tr className="border-b-2 border-rule align-top"><th scope="row" className="py-3 pr-4">Chair stand<span className="block font-normal text-muted">30 seconds</span></th><td className="py-3 pr-4">Arms crossed, stand up fully and sit down as many times as you can between &ldquo;Go&rdquo; and &ldquo;Stop&rdquo;.</td><td className="py-3">Stands beside the chair and taps a large button for each full stand.</td></tr>
+                <tr className="border-b-2 border-rule align-top"><th scope="row" className="py-3 pr-4">Three questions<span className="block font-normal text-muted">1 minute</span></th><td data-label="You do" className="py-3 pr-4">Answer yes or no: fallen in the past year, feel unsteady, worry about falling.</td><td data-label="Helper does" className="helper-cell py-3">Reads them out if that helps.</td></tr>
+                <tr className="border-b-2 border-rule align-top"><th scope="row" className="py-3 pr-4">Chair stand<span className="block font-normal text-muted">30 seconds</span></th><td data-label="You do" className="py-3 pr-4">Arms crossed, stand up fully and sit down as many times as you can between &ldquo;Go&rdquo; and &ldquo;Stop&rdquo;.</td><td data-label="Helper does" className="helper-cell py-3">Stands beside the chair and taps a large button for each full stand.</td></tr>
                 <tr className="border-b-2 border-rule align-top">
                   <th scope="row" className="py-3 pr-4">Balance<span className="block font-normal text-muted">4 × 10 seconds</span></th>
-                  <td className="py-3 pr-4">Hold four foot positions, each harder than the last. The test stops at the first one you can&apos;t hold.
+                  <td data-label="You do" className="py-3 pr-4">Hold four foot positions, each harder than the last. The test stops at the first one you can&apos;t hold.
                     <span className="mt-3 flex flex-wrap gap-2" aria-hidden="true">{BALANCE_STAGES.map((b, i) => <span key={b.n} className="origin-top-left scale-75 -mb-8 -mr-7"><Feet stage={i} /></span>)}</span>
                   </td>
-                  <td className="py-3">Holds your arm into position, lets go, and presses a button if your feet move.</td>
+                  <td data-label="Helper does" className="helper-cell py-3">Holds your arm into position, lets go, and presses a button if your feet move.</td>
                 </tr>
               </tbody>
             </table>

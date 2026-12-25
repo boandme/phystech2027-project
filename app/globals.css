@@ -78,3 +78,13 @@ body { font-family: var(--font-sans); line-height: 1.5; font-size: 1.125rem; }
 }
 
 @page { margin: 14mm; }
+
+/* Phones: the landing table becomes one block per part, each cell labelled, so the helper's column is never off-screen. */
+@media (max-width: 639px) {
+  .stack-table thead { display: none; }
+  .stack-table tr { display: block; padding: 0.75rem 0; }
+  .stack-table th, .stack-table td { display: block; padding: 0.25rem 0 !important; }
+  .stack-table th { font-size: 1.25rem; }
+  .stack-table td[data-label]::before { content: attr(data-label); display: block; font-weight: 700; }
+  .stack-table td.helper-cell::before { color: var(--color-helper); }
+}

@@ -3,7 +3,7 @@ import { detectAll } from "@/lib/detector";
 /** Count transitions in an uploaded accelerometer trace: { fs, rows: [[x,y,z] in g, ...] }. */
 export async function POST(req: Request) {
   let b: { fs?: number; rows?: unknown };
-  try { b = await req.json(); } catch { return Response.json({ error: "Send JSON: { fs, rows }" }, { status: 400 }); }
+  try { b = (await req.json()) ?? {}; } catch { return Response.json({ error: "Send JSON: { fs, rows }" }, { status: 400 }); }
   const fs = Number(b.fs);
   if (!Number.isFinite(fs) || fs < 10 || fs > 400) return Response.json({ error: "fs must be between 10 and 400 Hz." }, { status: 400 });
   if (!Array.isArray(b.rows) || b.rows.length < fs * 2) return Response.json({ error: "Send at least 2 seconds of [x, y, z] rows in g." }, { status: 400 });

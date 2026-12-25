@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { positionsHeld, progressSummary } from "@/lib/progress";
+import { decodeHistory, encodeHistory } from "@/lib/sharehistory";
 
 const longDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
@@ -9,7 +10,20 @@ type Entry = { at: string; age: number; sex: string; chairStands: number | null;
 
 export default function History() {
   const [h, setH] = useState<Entry[] | null>(null);
-  useEffect(() => { try { setH(JSON.parse(localStorage.getItem("steadyhome.v1") ?? "[]")); } catch { setH([]); } }, []);
+  const [shared, setShared] = useState(false); // opened from a link: read-only, not saved here
+  const [linkNote, setLinkNote] = useState("");
+  useEffect(() => {
+    const m = /#shared=([^&]+)/.exec(window.location.hash);
+    const fromLink = m ? decodeHistory(decodeURIComponent(m[1])) : null;
+    if (fromLink) { setShared(true); setH(fromLink); return; }
+    try { setH(JSON.parse(localStorage.getItem("steadyhome.v1") ?? "[]")); } catch { setH([]); }
+  }, []);
+  const copyLink = async () => {
+    if (!h) return;
+    const url = `${window.location.origin}${window.location.pathname}#shared=${encodeHistory(h)}`;
+    try { await navigator.clipboard.writeText(url); setLinkNote("Link copied. It holds these results (no names), so send it only to your doctor or physical therapist."); }
+    catch { setLinkNote(url); }
+  };
   // Draw the chart at its on-screen width so its 14 px labels stay 14 px on a phone and nothing scrolls off.
   const box = useRef<HTMLDivElement>(null);
   const [W, setW] = useState(720);
@@ -33,8 +47,10 @@ export default function History() {
   const cut = pts.length ? pts[pts.length - 1].cutoff : null;
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="text-4xl font-bold">My progress</h1>
-      <p className="mt-2 text-muted">Saved on this device only. Repeat the check every few months, or more often during an exercise program.</p>
+      <h1 className="text-4xl font-bold">{shared ? "Shared progress" : "My progress"}</h1>
+      {shared
+        ? <p className="mt-2 border-y-2 border-ink py-2">A copy of {h.length} saved check{h.length === 1 ? "" : "s"}, sent as a link. It is read-only and is not saved on this device.</p>
+        : <p className="mt-2 text-muted">Saved on this device only. Repeat the check every few months, or more often during an exercise program.</p>}
       {h.length === 0 ? (
         <div className="sheet mt-6 p-6 sm:p-8">
           <p className="text-xl font-bold">No checks saved on this device yet.</p>
@@ -79,7 +95,12 @@ export default function History() {
                 <tr key={i} className="border-b-2 border-rule"><td className="py-2 pr-3 whitespace-nowrap">{longDate(e.at)}</td><td className="pr-3">{Object.values(e.answers).filter((x) => x === true).length} of 3</td><td className="num pr-3">{e.chairStands === null ? "not done" : e.usedArms ? "0 (arms)" : e.chairStands}</td><td className="pr-3">{e.balance.every((b) => b === null) ? "not done" : `${positionsHeld(e.balance)} of 4`}</td><td className="num pr-3">{typeof e.tug === "number" ? `${e.tug.toFixed(1)} s` : "not done"}</td><td className="num">{e.flags}</td></tr>
               ))}</tbody>
             </table>
-            <div className="no-print mt-4 flex gap-3"><button className="btn btn-plain" onClick={() => window.print()}>Print</button><button className="btn btn-plain" onClick={() => { if (confirm("Delete all saved checks on this device?")) { localStorage.removeItem("steadyhome.v1"); setH([]); } }}>Delete history</button></div>
+            <div className="no-print mt-4 flex flex-wrap gap-3">
+              <button className="btn btn-plain" onClick={() => window.print()}>Print</button>
+              {!shared && <button className="btn btn-plain" onClick={copyLink}>Copy a link for my physical therapist</button>}
+              {!shared && <button className="btn btn-plain" onClick={() => { if (confirm("Delete all saved checks on this device?")) { localStorage.removeItem("steadyhome.v1"); setH([]); } }}>Delete history</button>}
+            </div>
+            {linkNote && <p role="status" className="no-print mt-2 break-all text-[15px] text-muted">{linkNote}</p>}
           </section>
         </>
       )}

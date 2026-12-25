@@ -5,7 +5,7 @@ import { positionsHeld, progressSummary } from "@/lib/progress";
 
 const longDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
-type Entry = { at: string; age: number; sex: string; chairStands: number | null; usedArms: boolean; balance: (number | null)[]; flags: number; cutoff: number | null; answers: Record<string, boolean | null> };
+type Entry = { at: string; age: number; sex: string; chairStands: number | null; usedArms: boolean; balance: (number | null)[]; tug?: number | null; flags: number; cutoff: number | null; answers: Record<string, boolean | null> };
 
 export default function History() {
   const [h, setH] = useState<Entry[] | null>(null);
@@ -27,7 +27,8 @@ export default function History() {
   const H = 260, L = 44, T = 16, B = 40;
   const summary = progressSummary(h);
   const ymax = Math.max(20, ...pts.map((p) => (p.usedArms ? 0 : p.chairStands ?? 0) + 2));
-  const x = (i: number) => L + (pts.length <= 1 ? (W - L - 40) / 2 : (i / (pts.length - 1)) * (W - L - 40));
+  // the first and last points sit 28 px inside the axes, so their labels never touch the y-axis numbers
+  const x = (i: number) => L + 28 + (pts.length <= 1 ? (W - L - 96) / 2 : (i / (pts.length - 1)) * (W - L - 96));
   const y = (v: number) => T + (1 - v / ymax) * (H - T - B);
   const cut = pts.length ? pts[pts.length - 1].cutoff : null;
   return (
@@ -66,16 +67,16 @@ export default function History() {
               {[...h].reverse().map((e, i) => (
                 <li key={i} className="border-b-2 border-rule py-3">
                   <p className="font-bold">{longDate(e.at)}</p>
-                  <p>Chair stands: <span className="num">{e.chairStands === null ? "not done" : e.usedArms ? "0 (arms)" : e.chairStands}</span> · balance: {e.balance.every((b) => b === null) ? "not done" : `${positionsHeld(e.balance)} of 4`}</p>
+                  <p>Chair stands: <span className="num">{e.chairStands === null ? "not done" : e.usedArms ? "0 (arms)" : e.chairStands}</span> · balance: {e.balance.every((b) => b === null) ? "not done" : `${positionsHeld(e.balance)} of 4`}{typeof e.tug === "number" && <> · walking test: <span className="num">{e.tug.toFixed(1)} s</span></>}</p>
                   <p className="text-muted">Questions answered yes: <span className="num">{Object.values(e.answers).filter((x) => x === true).length}</span> of 3 · results to discuss: <span className="num">{e.flags}</span></p>
                 </li>
               ))}
             </ul>
             <table className="mt-2 hidden w-full text-left text-[16px] sm:table print:table">
               <caption className="sr-only">Every saved check, newest first</caption>
-              <thead><tr className="border-b-2 border-ink"><th className="py-2 pr-3 font-semibold">Date</th><th className="pr-3 font-semibold">Questions (yes)</th><th className="pr-3 font-semibold">Chair stands</th><th className="pr-3 font-semibold">Balance positions held</th><th className="font-semibold">Results to discuss</th></tr></thead>
+              <thead><tr className="border-b-2 border-ink"><th className="py-2 pr-3 font-semibold">Date</th><th className="pr-3 font-semibold">Questions (yes)</th><th className="pr-3 font-semibold">Chair stands</th><th className="pr-3 font-semibold">Balance positions held</th><th className="pr-3 font-semibold">Walking test</th><th className="font-semibold">Results to discuss</th></tr></thead>
               <tbody>{[...h].reverse().map((e, i) => (
-                <tr key={i} className="border-b-2 border-rule"><td className="py-2 pr-3 whitespace-nowrap">{longDate(e.at)}</td><td className="pr-3">{Object.values(e.answers).filter((x) => x === true).length} of 3</td><td className="num pr-3">{e.chairStands === null ? "not done" : e.usedArms ? "0 (arms)" : e.chairStands}</td><td className="pr-3">{e.balance.every((b) => b === null) ? "not done" : `${positionsHeld(e.balance)} of 4`}</td><td className="num">{e.flags}</td></tr>
+                <tr key={i} className="border-b-2 border-rule"><td className="py-2 pr-3 whitespace-nowrap">{longDate(e.at)}</td><td className="pr-3">{Object.values(e.answers).filter((x) => x === true).length} of 3</td><td className="num pr-3">{e.chairStands === null ? "not done" : e.usedArms ? "0 (arms)" : e.chairStands}</td><td className="pr-3">{e.balance.every((b) => b === null) ? "not done" : `${positionsHeld(e.balance)} of 4`}</td><td className="num pr-3">{typeof e.tug === "number" ? `${e.tug.toFixed(1)} s` : "not done"}</td><td className="num">{e.flags}</td></tr>
               ))}</tbody>
             </table>
             <div className="no-print mt-4 flex gap-3"><button className="btn btn-plain" onClick={() => window.print()}>Print</button><button className="btn btn-plain" onClick={() => { if (confirm("Delete all saved checks on this device?")) { localStorage.removeItem("steadyhome.v1"); setH([]); } }}>Delete history</button></div>

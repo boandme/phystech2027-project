@@ -31,3 +31,19 @@ describe("Timed Up and Go", () => {
     expect(await call("abc")).toBeNull();
   });
 });
+
+import { progressSummary } from "@/lib/progress";
+describe("walking test in progress", () => {
+  const c = (at: string, tug: number | null) => ({ at, chairStands: null, usedArms: false, balance: [null, null, null, null], cutoff: null, tug });
+  it("reports the change between the first and latest walking test against the 12-second line", () => {
+    const s = progressSummary([c("2026-01-10T10:00:00Z", 13.6), c("2026-03-10T10:00:00Z", null), c("2026-04-12T10:00:00Z", 11.2)]);
+    expect(s).toContain("Walking test: 13.6 s on January 10, 11.2 s on April 12 (2.4 s faster). The latest is under the CDC line of 12 seconds.");
+  });
+  it("flags getting a second or more slower", () => {
+    const s = progressSummary([c("2026-01-10T10:00:00Z", 10.5), c("2026-04-12T10:00:00Z", 12.4)]);
+    expect(s.join(" ")).toMatch(/1\.9 s slower\). The latest is still 12 seconds or more, the CDC line\. Slower is worth mentioning/);
+  });
+  it("older checks without a walking test are ignored", () => {
+    expect(progressSummary([c("2026-01-10T10:00:00Z", null)]).some((x) => /Walking/.test(x))).toBe(false);
+  });
+});

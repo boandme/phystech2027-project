@@ -8,9 +8,9 @@ export function positionsHeld(balance: (number | null)[]): number {
   return n;
 }
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
-
-export function progressSummary(checks: SavedCheck[]): string[] {
+/** Dates in the person's own time zone (as the history table shows them); tz is for tests. */
+export function progressSummary(checks: SavedCheck[], tz?: string): string[] {
+  const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: tz });
   const out: string[] = [];
   const chair = checks.filter((c) => c.chairStands !== null).map((c) => ({ at: c.at, n: c.usedArms ? 0 : (c.chairStands as number), cut: c.cutoff }));
   if (chair.length >= 2) {

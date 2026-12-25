@@ -25,3 +25,10 @@ describe("progress", () => {
     expect(progressSummary([])).toEqual([]);
   });
 });
+
+describe("summary dates use the person's time zone", () => {
+  it("an evening check in New York is dated that evening, not the next UTC day", () => {
+    const s = progressSummary([c("2026-12-26T02:00:00Z", 9, [10, null, null, null])], "America/New_York");
+    expect(s[0]).toMatch(/on December 25\)/);
+  });
+});

@@ -1,5 +1,6 @@
 "use client";
-import { apiFetch } from "@/lib/api-client";
+import { apiFetch, BASE_PATH } from "@/lib/api-client";
+import { recheckDate, recheckIcs } from "@/lib/reminder";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BALANCE_STAGES, KEY_QUESTIONS, TUG_LINE, chairCutoff, nextSteps, type Answers, type Finding, type Sex } from "@/lib/steadi";
@@ -363,7 +364,12 @@ function Summary({ result, age, sex, answers, finalCount, usedArms, times, tug, 
     },
     { test: "Timed Up and Go", result: tug === null ? "Not done (optional)" : `${tug.toFixed(1)} s`, line: `${TUG_LINE} s or more`, level: result.tugSlow === null ? "info" : result.tugSlow ? "flag" : "ok" },
   ];
-  const nd = new Date(); nd.setMonth(nd.getMonth() + 3);
+  const nd = recheckDate(new Date());
+  const downloadReminder = () => {
+    const blob = new Blob([recheckIcs(nd, `${window.location.origin}${BASE_PATH}/check/`, new Date())], { type: "text/calendar" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "steadyhome-repeat-check.ics"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
   const next = nd.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
   const steps = nextSteps({ answers, chairBelow: result.chairBelow, tandemFail: result.tandemFail, usedArms, tugSlow: result.tugSlow, flags: result.flags });
   const mark = (l: Finding["level"]) => (l === "flag" ? <span className="font-bold text-flag">Talk about it</span> : l === "ok" ? <span className="font-bold text-held">Fine</span> : <span className="text-muted">No score</span>);
@@ -410,7 +416,7 @@ function Summary({ result, age, sex, answers, finalCount, usedArms, times, tug, 
           </div>
           <div>
             <h2 className="border-b-2 border-ink pb-2 text-xl font-bold">At home</h2>
-            <ul className="mt-3 list-disc space-y-2 pl-6">{steps.filter((s) => s.for === "home").map((s) => <li key={s.text}>{s.text}{/^Repeat the check/.test(s.text) && <> Next check: around <strong>{next}</strong>.</>}</li>)}</ul>
+            <ul className="mt-3 list-disc space-y-2 pl-6">{steps.filter((s) => s.for === "home").map((s) => <li key={s.text}>{s.text}{/^Repeat the check/.test(s.text) && <> Next check: around <strong>{next}</strong>. <button type="button" className="font-semibold underline underline-offset-4 hover:decoration-2 print:hidden" onClick={downloadReminder}>Add it to my calendar</button></>}</li>)}</ul>
           </div>
         </div>
         <p className="mt-6 text-[16px] text-muted">A screening aid based on the CDC STEADI materials, not a diagnosis. Scores come from the helper&apos;s count and the timer.</p>

@@ -54,7 +54,7 @@ export default function Check() {
 
   // ---------- chair stand ----------
   const startChair = () => {
-    clear(); setTaps(0); tapsRef.current = 0; setPhoneStands(0); setFinalCount(""); setUsedArms(false);
+    clear(); window.scrollTo(0, 0); setTaps(0); tapsRef.current = 0; setPhoneStands(0); setFinalCount(""); setUsedArms(false);
     setPhase("count"); let c = 3; setLeft(30);
     say("Arms crossed. Ready."); beep(660);
     const cd = window.setInterval(() => {
@@ -85,7 +85,7 @@ export default function Check() {
 
   // ---------- balance ----------
   const startStage = () => {
-    clear(); setMoveFlag(false); setBalPhase("run"); setBalLeft(10); say("Ready, begin"); beep(990, 200);
+    clear(); window.scrollTo(0, 0); setMoveFlag(false); setBalPhase("run"); setBalLeft(10); say("Ready, begin"); beep(990, 200);
     const start = performance.now();
     let mon: BalanceMonitor | null = null; let fs = 60;
     if (sensor === "on") stopSensor.current = listenMotion((s) => { if (!mon) mon = new BalanceMonitor(fs); mon.push(s.x, s.y, s.z); if (mon.moved) setMoveFlag(true); }, (hz) => { fs = hz; });
@@ -242,7 +242,9 @@ export default function Check() {
       {step === 3 && (
         <section className="sheet space-y-6 p-4 sm:p-8">
           <h1 className="text-3xl font-bold sm:text-4xl">Balance: position <span className="num">{stage + 1}</span> of 4</h1>
-          <div className="flex flex-col items-start gap-6 sm:flex-row">
+          {balPhase === "run" && <p className="text-xl font-bold">{BALANCE_STAGES[stage].name}: hold still. Helper, stay close.</p>}
+          {/* While the clock runs, the instructions step aside so the timer and the red button fit on a phone screen. */}
+          <div className={`flex flex-col items-start gap-6 sm:flex-row ${balPhase === "run" ? "hidden" : ""}`}>
             <Feet stage={stage} />
             <div className="space-y-4">
               <div className="you">

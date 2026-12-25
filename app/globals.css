@@ -50,8 +50,9 @@ body { font-family: var(--font-sans); line-height: 1.5; font-size: 1.125rem; }
 .btn-plain { background: var(--color-sheet); border-color: var(--color-ink); color: var(--color-ink); }
 .btn-plain:hover:not(:disabled) { background: var(--color-act-soft); text-decoration: underline; }
 .btn-pick { background: var(--color-sheet); border-color: var(--color-ink); color: var(--color-ink); font-size: 1.15rem; }
-.btn-pick:hover { background: var(--color-act-soft); }
+.btn-pick:hover { background: var(--color-act-soft); text-decoration: underline; }
 .btn-pick[aria-pressed="true"] { background: var(--color-act); border-color: var(--color-act); color: #fff; }
+.btn-pick[aria-pressed="true"]:hover { background: var(--color-act-dark); border-color: var(--color-act-dark); }
 .field { margin-top: 0.25rem; width: 100%; min-height: 52px; border: 2px solid #6b7480; border-radius: 4px; background: #fff; padding: 0.5rem 0.75rem; font-size: 1.05rem; }
 /* The helper's block: an orange outlined box with its own heading, so the helper can find their part at a glance. */
 .helper { border: 2px solid var(--color-helper); background: var(--color-helper-soft); padding: 1rem; }

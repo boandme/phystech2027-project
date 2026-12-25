@@ -231,7 +231,7 @@ export default function Check() {
             <div className="space-y-4">
               <p className="text-xl">Helper count: <strong className="num">{taps}</strong>{sensor === "on" && <> · phone count: <strong className="num">{phoneStands}</strong></>}</p>
               {sensor === "on" && taps > 0 && Math.abs(taps - phoneStands) >= 2 && <p className="helper">The counts differ. Trust the helper; the phone can miss quick stands.</p>}
-              <label className="block font-bold">Number of full stands in 30 seconds<input className="field num max-w-40" type="number" min={0} max={60} value={finalCount} onChange={(e) => setFinalCount(e.target.value)} /></label>
+              <label className="block font-bold">Number of full stands in 30 seconds<span className="block font-normal text-muted">Change it if a tap was missed or doubled.</span><input className="field num mt-2 block max-w-40" type="number" min={0} max={60} value={finalCount} onChange={(e) => setFinalCount(e.target.value)} /></label>
               <label className="flex min-h-12 items-center gap-3"><input type="checkbox" className="h-6 w-6 accent-[#1f4fa3]" checked={usedArms} onChange={(e) => setUsedArms(e.target.checked)} />Needed arms to stand up</label>
               <div className="flex gap-3"><button className="btn btn-plain" onClick={() => setPhase("ready")}>Redo</button><button className="btn btn-primary flex-1 text-lg" onClick={() => setStep(3)}>Next: balance</button></div>
             </div>

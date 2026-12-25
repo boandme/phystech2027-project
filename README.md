@@ -21,6 +21,7 @@ npm test
 ```
 
 - `lib/checklist.ts`: the CDC Stay Independent 12-question checklist (Yes 2 or 1 points, 4 or more may be at risk), for someone without a helper
+- `lib/reminder.ts`: the repeat-check calendar file; `lib/sharehistory.ts`: saved checks as a link for a physical therapist (after the `#`, opened read-only, never saved)
 - `lib/steadi.ts`: STEADI scoring (CDC chair-stand table, tandem-stand rule, Timed Up and Go at 12 seconds, key questions) and next steps
 - `lib/detector.ts`: streaming sit-to-stand / stand-to-sit detector and balance monitor
 - `scripts/transitions.py`: the same detector in Python, tuned on UCI HAPT volunteers 1–15 and tested on 16–30 (`data/validation.json`)

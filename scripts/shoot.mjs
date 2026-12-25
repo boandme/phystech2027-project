@@ -33,6 +33,10 @@ for (let s = 0; s < 3; s++) {
 await page.waitForTimeout(3200);
 await shot("05-balance-tandem.png");
 await page.getByRole("button", { name: "Feet moved or needed support" }).click();
+await page.getByRole("button", { name: "Next: walking test" }).click();
+await page.getByRole("button", { name: "Go: start timing" }).click();
+await page.waitForTimeout(13200);
+await page.getByRole("button", { name: "Sat back down: stop" }).click();
 await page.getByRole("button", { name: "See the summary" }).click();
 await page.getByText("SteadyHome fall-risk check").waitFor();
 await shot("06-summary.png");

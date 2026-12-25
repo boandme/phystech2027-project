@@ -64,8 +64,16 @@ body { font-family: var(--font-sans); line-height: 1.5; font-size: 1.125rem; }
 @media (min-width: 640px) { .navlink { padding: 0.75rem 0.75rem; } }
 @media print {
   header, footer, button, .no-print { display: none !important; }
-  html { background: #fff; font-size: 12pt; }
-  .sheet { border-width: 1px; }
+  html { background: #fff; font-size: 10.5pt; }
+  body { line-height: 1.35; }
+  .sheet ul > li { margin-top: 0 !important; margin-bottom: 0.2rem !important; }
+  .sheet { border: 0; padding: 0 !important; }
+  .sheet h1 { font-size: 20pt; }
+  .sheet li + li { margin-top: 0.2rem !important; }
+  .sheet td, .sheet th { padding-top: 4px !important; padding-bottom: 4px !important; }
+  .sheet .mt-8, .sheet .mt-6 { margin-top: 0.9rem !important; }
   main > div { max-width: none !important; padding: 0 !important; }
   .print-plain { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+@page { margin: 14mm; }

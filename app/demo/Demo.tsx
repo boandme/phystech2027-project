@@ -72,18 +72,18 @@ export default function Demo() {
           <button className="btn btn-plain" onClick={reset}>Reset</button>
           <span className="text-[16px] text-muted num">{(pos / rec.fs).toFixed(1)} s of {(N / rec.fs).toFixed(0)} s</span>
         </div>
-        <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Detector score over time with labelled activities and detected transitions">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Detector chart, scrolls sideways on small screens"><svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full min-w-[640px]" role="img" aria-label="Detector score over time with labelled activities and detected transitions">
           {rec.labels.map((l, i) => (
             <g key={i}><rect x={x(l.start)} y={T} width={x(l.end) - x(l.start)} height={H - T - B} fill={ACT[l.act]?.color ?? "#fff"} />
-              <text x={(x(l.start) + x(l.end)) / 2} y={H - B + 16} textAnchor="middle" fontSize="12" fill="#454b54">{ACT[l.act]?.name}</text></g>
+              <text x={(x(l.start) + x(l.end)) / 2} y={H - B + 16} textAnchor="middle" fontSize="14" fill="#454b54">{ACT[l.act]?.name}</text></g>
           ))}
           <line x1={L} x2={W - 10} y1={y(2)} y2={y(2)} stroke="#a84300" strokeDasharray="5 4" />
-          <text x={W - 14} y={y(2) - 5} textAnchor="end" fontSize="12" fill="#454b54">trigger level</text>
-          {[0, 2, 4, 6].map((v) => <text key={v} x={L - 6} y={y(v) + 4} textAnchor="end" fontSize="11" fill="#454b54">{v}</text>)}
-          <text x={L} y={H - 6} fontSize="12" fill="#454b54">Labels from the dataset (orange = real transitions). Line = detector score (tilt + movement). Dots = detections.</text>
+          <text x={W - 14} y={y(2) - 5} textAnchor="end" fontSize="14" fill="#454b54">trigger level</text>
+          {[0, 2, 4, 6].map((v) => <text key={v} x={L - 6} y={y(v) + 4} textAnchor="end" fontSize="14" fill="#454b54">{v}</text>)}
           <path d={scores.map((v, i) => `${i ? "L" : "M"}${x(i * 5).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} fill="none" stroke="#1f4fa3" strokeWidth={2} />
           {events.map((e) => <g key={e}><circle cx={x(e)} cy={y(Math.min(5.6, scores[Math.floor(e / 5)] ?? 3))} r={8} fill="#a84300" stroke="#fff" strokeWidth={2} /></g>)}
-        </svg>
+        </svg></div>
+        <p className="mt-2 text-[16px] text-muted">Labels from the dataset (orange = real transitions). Line = detector score (tilt + movement). Dots = detections.</p>
         <table className="mt-4 w-full max-w-md text-left">
           <caption className="sr-only">Detector tally</caption>
           <tbody>

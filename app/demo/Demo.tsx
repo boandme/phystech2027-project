@@ -1,6 +1,6 @@
 "use client";
 import { apiFetch, BASE_PATH } from "@/lib/api-client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { TransitionDetector } from "@/lib/detector";
 
 type Rec = { source: string; fs: number; mg: number[][]; labels: { act: number; start: number; end: number }[] };
@@ -19,8 +19,28 @@ export default function Demo() {
   const [server, setServer] = useState<string | null>(null);
   const det = useRef<TransitionDetector | null>(null);
   const raf = useRef(0);
+  // Draw at the real on-screen width (at least 640 px, scrolling sideways on phones) so chart text stays at 14 px.
+  const box = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(1000);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const on = () => setW(Math.max(640, Math.round(el.clientWidth)));
+    on();
+    const ro = new ResizeObserver(on);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [rec]);
 
   useEffect(() => { fetch(`${BASE_PATH}/data/hapt-user16.json`).then((r) => r.json()).then(setRec); }, []);
+  // The whole recording, analysed once on load, is drawn faintly so the chart shows the result before anyone presses play.
+  const full = useMemo(() => {
+    if (!rec) return null;
+    const d = new TransitionDetector(rec.fs);
+    const sc: number[] = [], ev: number[] = [];
+    rec.mg.forEach(([a, b, c], p) => { const e = d.push(a / 1000, b / 1000, c / 1000); if (p % 5 === 0) sc.push(d.lastScore); if (e !== null) ev.push(e); });
+    return { sc, ev };
+  }, [rec]);
   const reset = () => { cancelAnimationFrame(raf.current); setPlaying(false); setPos(0); setScores([]); setEvents([]); det.current = null; };
 
   useEffect(() => {
@@ -55,7 +75,7 @@ export default function Demo() {
   };
 
   if (!rec) return <div className="mx-auto max-w-5xl px-4 py-16 text-muted">Loading the recording…</div>;
-  const N = rec.mg.length, W = 1000, H = 260, L = 40, T = 16, B = 46, ymax = 6;
+  const N = rec.mg.length, H = 260, L = 40, T = 16, B = 46, ymax = 6;
   const x = (i: number) => L + (i / N) * (W - L - 10);
   const y = (v: number) => T + (1 - Math.min(v, ymax) / ymax) * (H - T - B);
   const trans = rec.labels.filter((l) => l.act === 7 || l.act === 8);
@@ -72,7 +92,7 @@ export default function Demo() {
           <button className="btn btn-plain" onClick={reset}>Reset</button>
           <span className="text-[16px] text-muted num">{(pos / rec.fs).toFixed(1)} s of {(N / rec.fs).toFixed(0)} s</span>
         </div>
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Detector chart, scrolls sideways on small screens"><svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full min-w-[640px]" role="img" aria-label="Detector score over time with labelled activities and detected transitions">
+        <div ref={box} className="overflow-x-auto" tabIndex={0} role="region" aria-label="Detector chart, scrolls sideways on small screens"><svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block max-w-none" role="img" aria-label="Detector score over time with labelled activities and detected transitions">
           {rec.labels.map((l, i) => (
             <g key={i}><rect x={x(l.start)} y={T} width={x(l.end) - x(l.start)} height={H - T - B} fill={ACT[l.act]?.color ?? "#fff"} />
               <text x={(x(l.start) + x(l.end)) / 2} y={H - B + 16} textAnchor="middle" fontSize="14" fill="#454b54">{ACT[l.act]?.name}</text></g>
@@ -80,10 +100,13 @@ export default function Demo() {
           <line x1={L} x2={W - 10} y1={y(2)} y2={y(2)} stroke="#a84300" strokeDasharray="5 4" />
           <text x={W - 14} y={y(2) - 5} textAnchor="end" fontSize="14" fill="#454b54">trigger level</text>
           {[0, 2, 4, 6].map((v) => <text key={v} x={L - 6} y={y(v) + 4} textAnchor="end" fontSize="14" fill="#454b54">{v}</text>)}
+          {full && <path d={full.sc.map((v, i) => `${i ? "L" : "M"}${x(i * 5).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} fill="none" stroke="#9aa6b8" strokeWidth={1.5} strokeDasharray="3 3" />}
+          {full && pos === 0 && full.ev.map((e) => <circle key={`f${e}`} cx={x(e)} cy={y(Math.min(5.6, full.sc[Math.floor(e / 5)] ?? 3))} r={7} fill="#fff" stroke="#1f4fa3" strokeWidth={2.5} />)}
           <path d={scores.map((v, i) => `${i ? "L" : "M"}${x(i * 5).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} fill="none" stroke="#1f4fa3" strokeWidth={2} />
-          {events.map((e) => <g key={e}><circle cx={x(e)} cy={y(Math.min(5.6, scores[Math.floor(e / 5)] ?? 3))} r={8} fill="#a84300" stroke="#fff" strokeWidth={2} /></g>)}
+          {events.map((e) => <g key={e}><circle cx={x(e)} cy={y(Math.min(5.6, scores[Math.floor(e / 5)] ?? 3))} r={8} fill="#1f4fa3" stroke="#fff" strokeWidth={2} /></g>)}
         </svg></div>
-        <p className="mt-2 text-[16px] text-muted">Labels from the dataset (orange = real transitions). Line = detector score (tilt + movement). Dots = detections.</p>
+        <p className="mt-2 text-[16px] text-muted">Shaded bands are the dataset&apos;s own labels (orange = a real stand or sit). Dashed grey line = the detector&apos;s score over the whole recording; press play to trace it live in blue. Blue dots = detections.</p>
+        {full && <p className="mt-3 text-[18px]"><strong>Result:</strong> the detector found {full.ev.filter((e) => trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length} of the {trans.length} real transitions, with {full.ev.filter((e) => !trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length} false alarms, in a volunteer it was never tuned on. During a real check, the helper&apos;s count still goes on the sheet; the phone is a second opinion.</p>}
         <table className="mt-4 w-full max-w-md text-left">
           <caption className="sr-only">Detector tally</caption>
           <tbody>

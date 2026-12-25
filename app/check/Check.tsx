@@ -218,7 +218,7 @@ export default function Check() {
           )}
           {(phase === "count" || phase === "run") && (
             <div className="text-center">
-              <p className="num text-6xl font-bold" aria-live="off">{phase === "count" ? "Get ready" : `${Math.ceil(left)} s`}</p>
+              <p className="num text-6xl font-bold" aria-live="off">{phase === "count" ? "Get ready" : <>{Math.ceil(left)} s<span className="ml-3 align-middle text-2xl font-normal text-muted">left</span></>}</p>
               <div className="mx-auto mt-3 h-3 max-w-sm bg-rule" aria-hidden="true"><div className="h-3 bg-ink" style={{ width: `${(left / 30) * 100}%` }} /></div>
               <p className="mt-6 font-bold text-helper">Helper: tap each full stand</p>
               <button onClick={tap} disabled={phase !== "run"} className="mx-auto mt-2 flex h-52 w-52 flex-col items-center justify-center border-4 border-helper bg-helper text-white hover:bg-[#8a3700] disabled:opacity-50" aria-label="Tap for each full stand">
@@ -258,7 +258,7 @@ export default function Check() {
           {balPhase === "ready" && <button className="btn btn-primary w-full text-lg" onClick={startStage}>Steady? Start 10 seconds</button>}
           {balPhase === "run" && (
             <div className="text-center">
-              <p className="num text-6xl font-bold" aria-live="off">{balLeft.toFixed(1)} s</p>
+              <p className="num text-6xl font-bold" aria-live="off">{balLeft.toFixed(1)} s<span className="ml-3 align-middle text-2xl font-normal text-muted">left</span></p>
               <div className="mx-auto mt-3 h-3 max-w-sm bg-rule" aria-hidden="true"><div className="h-3 bg-ink" style={{ width: `${(balLeft / 10) * 100}%` }} /></div>
               {moveFlag && <p className="helper mt-4">The phone felt a big movement. Did the feet move?</p>}
               <button className="btn mt-6 w-full bg-flag text-lg text-white hover:bg-[#7a1515] hover:underline" onClick={feetMoved}>Feet moved or needed support</button>
@@ -312,11 +312,21 @@ function Summary({ result, age, sex, answers, finalCount, usedArms, times, onRes
       <div className="sheet p-4 sm:p-8">
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink pb-3">
           <p className="text-lg font-bold">SteadyHome fall-risk check</p>
-          <p className="num">{new Date().toLocaleDateString()} · age {age}, {sex}</p>
+          <p>{new Date().toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })} · age {age}, {sex}</p>
         </div>
         <h1 className="mt-4 text-3xl font-bold sm:text-4xl">{result.flags === 0 ? "No warning signs today" : `${result.flags} result${result.flags > 1 ? "s" : ""} to talk about with your doctor`}</h1>
         <p className="mt-3 text-lg">{result.summary}</p>
-        <div className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label="Results table">
+        {/* Phones: one block per test, so the verdict is never off-screen. */}
+        <ul className="mt-6 border-t-2 border-ink sm:hidden print:hidden">
+          {rows.map((r) => (
+            <li key={r.test} className={`border-b-2 border-rule p-3 ${r.level === "flag" ? "bg-flag-soft print-plain" : ""}`}>
+              <p className="flex flex-wrap items-baseline justify-between gap-x-3"><span className="font-bold">{r.test}</span>{mark(r.level)}</p>
+              <p className="mt-1">{r.result}</p>
+              <p className="mt-1 text-[16px] text-muted">CDC line for higher risk: {r.line}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 hidden overflow-x-auto sm:block print:block" tabIndex={0} role="region" aria-label="Results table">
           <table className="w-full min-w-[560px] text-left">
             <caption className="sr-only">Results of each test against the CDC line</caption>
             <thead><tr className="border-b-2 border-ink"><th className="py-2 pr-3">Test</th><th className="py-2 pr-3">Result</th><th className="py-2 pr-3">CDC line for higher risk</th><th className="py-2">Meaning</th></tr></thead>
@@ -361,12 +371,12 @@ function Glance({ stands, cutoff, times }: { stands: number | null; cutoff: numb
     <div className="no-print mt-8 grid gap-6 sm:grid-cols-2" aria-hidden="true">
       <div>
         <p className="font-bold">Chair stands in 30 seconds</p>
-        <svg viewBox="0 0 300 52" className="mt-2 block h-auto w-full">
+        <p className="mt-1 text-[16px]"><span className="num text-2xl font-bold">{stands ?? "Not done"}</span>{stands !== null && cutoff !== null && <span className="text-muted"> stands; the CDC line is <span className="num">{cutoff}</span></span>}</p>
+        <svg viewBox="0 0 300 30" className="mt-1 block h-auto w-full">
           <rect x="0" y="8" width="300" height="20" fill="#e9eef4" />
           {stands !== null && <rect x="0" y="8" width={Math.max(4, (stands / max) * 300)} height="20" fill={cutoff !== null && stands < cutoff ? "#9b1c1c" : "#1f4fa3"} />}
-          {cutoff !== null && <><rect x={(cutoff / max) * 300 - 1.5} y="2" width="3" height="32" fill="#15171a" /><text x={(cutoff / max) * 300} y="49" fontSize="12" textAnchor="middle" fill="#15171a">CDC line {cutoff}</text></>}
+          {cutoff !== null && <rect x={(cutoff / max) * 300 - 1.5} y="2" width="3" height="28" fill="#15171a" />}
         </svg>
-        <p className="num mt-1 text-[16px]">{stands ?? "not done"}</p>
       </div>
       <div>
         <p className="font-bold">Balance: seconds held (goal 10)</p>
@@ -380,7 +390,7 @@ function Glance({ stands, cutoff, times }: { stands: number | null; cutoff: numb
                   <rect x="12" y="0" width="16" height="48" fill="#e9eef4" />
                   <rect x="12" y={48 - h * 48} width="16" height={h * 48} fill={t !== null && t >= 10 ? "#1e6b3a" : "#9b1c1c"} />
                 </svg>
-                <p className="num mt-1 text-[16px]">{t === null ? "–" : `${t}s`}</p>
+                <p className="num mt-1 text-[16px]">{t === null ? "not tried" : `${t} s`}</p>
                 <p className="text-[14px] text-muted">Position {b.n}</p>
               </div>
             );

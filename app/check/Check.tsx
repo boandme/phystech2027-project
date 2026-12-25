@@ -180,7 +180,7 @@ export default function Check() {
             </div>
           </div>
           <button className="btn btn-primary w-full text-lg" disabled={!helper || !ageOk} onClick={() => setStep(1)}>Next: three questions</button>
-          {!helper && ageOk && <p className="text-muted">Tick the helper box to go on.</p>}
+          {!helper && ageOk && <p className="text-muted">Tick the helper box to go on. No helper today? <Link href="/checklist" className="font-bold text-act underline hover:decoration-2">Answer the 12-question checklist</Link> on your own instead.</p>}
           {!ageOk && <p className="text-flag">Enter an age between 18 and 110.</p>}
         </section>
       )}

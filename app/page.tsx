@@ -25,6 +25,7 @@ export default function Home() {
             <Link href="/demo" className="py-3 font-bold text-act underline hover:decoration-2">See the phone sensor</Link>
           </div>
           <p className="mt-4 text-muted">You need a sturdy chair without arms, about 10 minutes, and someone to stand next to you. Free, no account, nothing leaves this device.</p>
+          <p className="mt-2 text-muted">No helper today? <Link href="/checklist" className="font-bold text-act underline hover:decoration-2">Answer the CDC&apos;s 12-question checklist</Link> on your own first.</p>
         </div>
 
         <figure className="sheet min-w-0 p-4 sm:p-6" aria-labelledby="ex-cap">

@@ -95,3 +95,11 @@ describe("next steps", () => {
     expect(s.some((x) => /chair-stand/.test(x.text))).toBe(true);
   });
 });
+
+describe("balance test that stops before the tandem stand", () => {
+  it("names the position that wasn't held", () => {
+    const r = score({ age: 75, sex: "female", answers: { fell: false, unsteady: false, worry: false }, chairStands: 12, balance: [10, 4.2, null, null] });
+    expect(r.tandemFail).toBe(true);
+    expect(r.findings.find((f) => f.level === "flag")?.text).toMatch(/^Couldn't hold position 2 \(instep to big toe\) for 10 seconds, so the test stopped before the tandem stand/);
+  });
+});

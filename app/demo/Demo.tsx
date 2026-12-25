@@ -111,8 +111,8 @@ export default function Demo() {
           <caption className="sr-only">Detector tally</caption>
           <tbody>
             <tr className="border-b-2 border-rule"><th scope="row" className="py-2 pr-4 font-normal">Transitions in the labels</th><td className="num py-2 text-right text-2xl font-bold">{trans.length}</td></tr>
-            <tr className="border-b-2 border-rule"><th scope="row" className="py-2 pr-4 font-normal">Detected so far</th><td className="num py-2 text-right text-2xl font-bold text-act">{events.length}</td></tr>
-            <tr className="border-b-2 border-rule"><th scope="row" className="py-2 pr-4 font-normal">False alarms so far</th><td className="num py-2 text-right text-2xl font-bold">{events.filter((e) => !trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length}</td></tr>
+            <tr className="border-b-2 border-rule"><th scope="row" className="py-2 pr-4 font-normal">Detected so far in the playback</th><td className="num py-2 text-right text-2xl font-bold text-act">{events.length}</td></tr>
+            <tr className="border-b-2 border-rule"><th scope="row" className="py-2 pr-4 font-normal">False alarms so far in the playback</th><td className="num py-2 text-right text-2xl font-bold">{events.filter((e) => !trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length}</td></tr>
           </tbody>
         </table>
         <div className="no-print mt-4 flex flex-wrap items-center gap-3"><button className="btn btn-plain" onClick={checkServer}>Analyse the whole recording at once</button>{server && <p className="text-[15px]">{server}</p>}</div>

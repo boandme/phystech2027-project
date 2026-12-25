@@ -321,7 +321,7 @@ export default function Check() {
             <div className="text-center">
               <p className="text-xl font-bold">Walking. Helper, stay close.</p>
               <p className="num mt-3 text-6xl font-bold" aria-live="off">{tugNow.toFixed(1)} s</p>
-              <button className="btn btn-primary mt-6 w-full text-lg" onClick={stopTug}>Sat back down: stop</button>
+              <button autoFocus className="btn btn-primary mt-6 w-full text-lg" onClick={stopTug}>Sat back down: stop</button>
             </div>
           )}
           {tugPhase === "done" && tug !== null && (
@@ -330,7 +330,7 @@ export default function Check() {
               <p className={tug >= TUG_LINE ? "you" : ""}>{tug >= TUG_LINE ? `That is ${TUG_LINE} seconds or more, the CDC line for a higher risk of falling.` : `Under the CDC line of ${TUG_LINE} seconds.`}</p>
               <div className="flex gap-3">
                 <button className="btn btn-plain" onClick={() => { setTug(null); setTugPhase("ready"); }}>Redo</button>
-                <button className="btn btn-primary flex-1 text-lg" onClick={() => void finish(tug)}>See the summary</button>
+                <button autoFocus className="btn btn-primary flex-1 text-lg" onClick={() => void finish(tug)}>See the summary</button>
               </div>
             </div>
           )}

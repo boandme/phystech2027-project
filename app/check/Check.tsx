@@ -356,7 +356,7 @@ function Summary({ result, age, sex, answers, finalCount, usedArms, times, onRes
 function Glance({ stands, cutoff, times }: { stands: number | null; cutoff: number | null; times: (number | null)[] }) {
   const max = Math.max(20, (cutoff ?? 0) + 6, stands ?? 0);
   return (
-    <div className="mt-8 grid gap-6 sm:grid-cols-2" aria-hidden="true">
+    <div className="no-print mt-8 grid gap-6 sm:grid-cols-2" aria-hidden="true">
       <div>
         <p className="font-bold">Chair stands in 30 seconds</p>
         <svg viewBox="0 0 300 52" className="mt-2 block h-auto w-full">

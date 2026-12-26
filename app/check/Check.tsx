@@ -60,6 +60,30 @@ export default function Check() {
     setTimeout(() => { stop(); setSensor(got ? "on" : "unavailable"); }, 800);
   };
 
+  // ---------- keep timed tests honest ----------
+  // Keep the screen on during a timed test (a phone in a pocket would otherwise lock), and if the page is hidden anyway
+  // (screen locked, a call, another app) stop the test unsaved: timers and the motion sensor pause while hidden.
+  const [interrupted, setInterrupted] = useState(false);
+  const running = phase === "count" || phase === "run" || balPhase === "run" || tugPhase === "run";
+  useEffect(() => {
+    if (!running) return;
+    let lock: { release: () => Promise<void> } | null = null;
+    let gone = false;
+    const wl = (navigator as Navigator & { wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> } }).wakeLock;
+    wl?.request("screen").then((l) => { if (gone) void l.release(); else lock = l; }).catch(() => {});
+    const vis = () => {
+      if (document.visibilityState !== "hidden") return;
+      clear(); stopSensor.current?.(); stopSensor.current = null;
+      if (phase === "count" || phase === "run") setPhase("ready");
+      if (balPhase === "run") setBalPhase("ready");
+      if (tugPhase === "run") { setTug(null); setTugPhase("ready"); }
+      setInterrupted(true);
+    };
+    document.addEventListener("visibilitychange", vis);
+    return () => { gone = true; document.removeEventListener("visibilitychange", vis); void lock?.release().catch(() => {}); };
+  }, [running, phase, balPhase, tugPhase]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (running) setInterrupted(false); }, [running]);
+
   // ---------- chair stand ----------
   const startChair = () => {
     clear(); window.scrollTo(0, 0); setTaps(0); tapsRef.current = 0; setPhoneStands(0); setFinalCount(""); setUsedArms(false);
@@ -163,6 +187,7 @@ export default function Check() {
       </nav>
 
       <div className="min-w-0 max-w-3xl">
+      {interrupted && !running && <p className="helper mb-4 font-bold" role="status">The test stopped because the screen locked or the page was left. Nothing from it was saved: start that test again.</p>}
       {step === 0 && (
         <section className="sheet space-y-6 p-4 sm:p-8">
           <h1 className="text-3xl font-bold sm:text-4xl">Before you start</h1>

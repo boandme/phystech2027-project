@@ -42,18 +42,18 @@ export default function ActivityPlan() {
         </fieldset>
       </div>
 
-      <section className="sheet mt-8 p-5 print:mt-0 print:border-0 print:p-0" aria-labelledby="week-h">
+      <section className="sheet mt-8 p-5 print:mt-0 print:border-0 print:p-0 print:text-[14px] print:leading-snug" aria-labelledby="week-h">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h2 id="week-h" className="text-2xl font-bold">Week 1: {LEVELS[level].name.toLowerCase()}</h2>
           <button className="btn btn-plain no-print" onClick={() => window.print()}>Print this week</button>
         </div>
         <p className="mt-1 text-[17px]">Balance on three days and strength on two, as the guidelines describe; walking on most days; at least one day off. Moderate effort means you can talk, but not sing.</p>
-        <ol className="mt-4 divide-y-2 divide-rule border-y-2 border-ink">
+        <ol className="mt-4 divide-y-2 divide-rule border-y-2 border-ink print:mt-2">
           {week.map((d) => (
-            <li key={d.day} className="grid gap-2 py-3 sm:grid-cols-[8rem_1fr_3rem] sm:items-start">
+            <li key={d.day} className="grid gap-2 py-3 print:gap-1 print:py-1 sm:grid-cols-[8rem_1fr_3rem] sm:items-start">
               <p className="text-lg font-bold">{d.day}</p>
               {d.blocks.length ? (
-                <ul className="space-y-2">
+                <ul className="space-y-2 print:space-y-0">
                   {d.blocks.map((b, i) => (
                     <li key={i} className="flex gap-3">
                       <span className={`num inline-block h-fit min-w-[5.5rem] rounded px-2 py-0.5 text-center text-[15px] font-bold ${KIND[b.kind].cls}`}>{KIND[b.kind].label}{b.minutes ? ` ${b.minutes}m` : ""}</span>
@@ -68,21 +68,22 @@ export default function ActivityPlan() {
         </ol>
         <p className="mt-3 text-[17px]"><strong>The weeks after:</strong> {nextWeeks(level)}</p>
 
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
-          <div className="border-l-0 bg-flag-soft p-4">
+        <div className="mt-6 grid gap-6 md:grid-cols-2 print:mt-3 print:grid-cols-2 print:gap-3">
+          <div className="break-inside-avoid bg-flag-soft p-4 ring-2 ring-flag print:p-2">
             <h3 className="text-xl font-bold text-flag">Stop and call your doctor if you notice</h3>
             <ul className="mt-2 list-disc space-y-1 pl-5">{STOP_SIGNS.map((s) => <li key={s}>{s}</li>)}</ul>
             <p className="mt-2 text-[15px]">New symptoms while getting more active are a reason to check with a health care provider (p. {SOURCE_PAGES.symptoms}). If you fall, tell your doctor.</p>
           </div>
-          <div className="p-4 ring-2 ring-ink">
+          <div className="break-inside-avoid p-4 ring-2 ring-ink print:p-2">
             <h3 className="text-xl font-bold">Whom to ask</h3>
             <ul className="mt-2 list-disc space-y-1 pl-5">{WHOM[level].map((s) => <li key={s}>{s}</li>)}</ul>
             <p className="mt-2 text-[15px]">With a chronic condition, stay under a provider&apos;s care and ask which activities suit you (p. {SOURCE_PAGES.safe}).</p>
           </div>
         </div>
-        <p className="mt-6 text-sm text-muted">
+        <p className="mt-6 text-sm text-muted print:hidden">
           From the {SOURCE}: 150 to 300 minutes a week of moderate activity and muscle strengthening on 2 or more days (p. {SOURCE_PAGES.adults}); multicomponent activity with balance training for older adults, effort relative to fitness, and as active as conditions allow (p. {SOURCE_PAGES.olderAdults}); about three balance sessions a week, heel-to-toe walking and standing from sitting (p. {SOURCE_PAGES.balance}); standing on one leg (p. {SOURCE_PAGES.oneLeg}); talk-but-not-sing effort and one set of 8 to 12 (p. {SOURCE_PAGES.intensity}); start low and go slow (p. {SOURCE_PAGES.safe}); walks of 5 to 15 minutes, 2 to 3 times a week, as a low-risk start (p. {SOURCE_PAGES.startSmall}). <a className="underline" href={SOURCE_URL}>The guidelines (PDF)</a>. A general plan, not a prescription.
         </p>
+        <p className="hidden print:block print:mt-2 print:text-[9pt]">Source: {SOURCE}, pages {SOURCE_PAGES.adults}, {SOURCE_PAGES.olderAdults}, {SOURCE_PAGES.oneLeg}, {SOURCE_PAGES.intensity}, {SOURCE_PAGES.balance}, {SOURCE_PAGES.safe}, {SOURCE_PAGES.startSmall}, {SOURCE_PAGES.symptoms}. A general plan, not a prescription. SteadyHome, boandme.github.io/steadyhome</p>
       </section>
       <p className="no-print mt-6"><Link className="font-bold underline" href="/check">Do the check</Link> · <Link className="font-bold underline" href="/history">My progress</Link></p>
     </div>

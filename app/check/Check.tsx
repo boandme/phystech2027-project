@@ -354,7 +354,7 @@ function Summary({ result, age, sex, answers, finalCount, usedArms, times, tug, 
   const rows: Row[] = [
     { test: "Three key questions", result: yes.length ? `Yes to ${yes.length} of 3 (${yes.join(", ")})` : "No to all 3", line: "Any yes", level: yes.length ? "flag" : "ok" },
     {
-      test: "30-second chair stand", result: stands === null ? "Not done" : `${stands} stands${usedArms ? " (arms needed, scored 0)" : ""}`,
+      test: "30-second chair stand", result: stands === null ? "Not done" : `${stands} ${stands === 1 ? "stand" : "stands"}${usedArms ? " (arms needed, scored 0)" : ""}`,
       line: result.chairCutoff === null ? "No CDC line for this age" : `Under ${result.chairCutoff} for ${sex === "male" ? "men" : "women"} this age`,
       level: result.chairBelow === null ? (usedArms ? "flag" : "info") : result.chairBelow ? "flag" : "ok",
     },

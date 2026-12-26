@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { TransitionDetector, detectAll, BalanceMonitor } from "@/lib/detector";
-import { score, chairCutoff } from "@/lib/steadi";
+import { score, chairCutoff, nextSteps } from "@/lib/steadi";
 
 const rec = JSON.parse(readFileSync("public/data/hapt-user16.json", "utf8"));
 const rows: number[][] = rec.mg.map((r: number[]) => r.map((v) => v / 1000));
@@ -101,5 +101,18 @@ describe("balance test that stops before the tandem stand", () => {
     const r = score({ age: 75, sex: "female", answers: { fell: false, unsteady: false, worry: false }, chairStands: 12, balance: [10, 4.2, null, null] });
     expect(r.tandemFail).toBe(true);
     expect(r.findings.find((f) => f.level === "flag")?.text).toMatch(/^Couldn't hold position 2 \(instep to big toe\) for 10 seconds, so the test stopped before the tandem stand/);
+  });
+});
+
+describe("chair-stand wording", () => {
+  it("says 1 stand, not 1 stands", () => {
+    const r = score({ age: 75, sex: "female", answers: { fell: false, unsteady: false, worry: false }, chairStands: 1, balance: [null, null, null, null] });
+    expect(r.findings.some((f) => f.text.startsWith("1 stand in 30 seconds"))).toBe(true);
+  });
+  it("needing arms is named as the reason, also with no cutoff for the age", () => {
+    const r = score({ age: 55, sex: "male", answers: { fell: false, unsteady: false, worry: false }, chairStands: 12, usedArms: true, balance: [null, null, null, null] });
+    const steps = nextSteps({ ...r, answers: { fell: false, unsteady: false, worry: false }, usedArms: true });
+    expect(steps[0].text).toMatch(/needed your arms/);
+    expect(steps.some((s) => /below average for your age/.test(s.text))).toBe(false);
   });
 });

@@ -41,14 +41,15 @@ export function score(inp: Input) {
 
   const cut = chairCutoff(inp.age, inp.sex);
   const stands = inp.usedArms ? 0 : inp.chairStands;
+  const standsText = (n: number) => `${n} ${n === 1 ? "stand" : "stands"} in 30 seconds`;
   let chairBelow: boolean | null = null;
   if (stands !== null && stands !== undefined) {
-    if (cut === null) findings.push({ level: "info", text: `${stands} stands in 30 seconds. The CDC table covers ages 60–94, so there is no cutoff for age ${inp.age}.` });
+    if (cut === null) findings.push({ level: "info", text: `${standsText(stands)}. The CDC table covers ages 60–94, so there is no cutoff for age ${inp.age}.` });
     else {
       chairBelow = stands < cut;
       findings.push(chairBelow
-        ? { level: "flag", text: `${stands} stands in 30 seconds is below average for ${inp.sex === "male" ? "men" : "women"} aged ${inp.age} (below ${cut}). A below-average score indicates a risk for falls.` }
-        : { level: "ok", text: `${stands} stands in 30 seconds: not below average for your age (cutoff ${cut}).` });
+        ? { level: "flag", text: `${standsText(stands)} is below average for ${inp.sex === "male" ? "men" : "women"} aged ${inp.age} (below ${cut}). A below-average score indicates a risk for falls.` }
+        : { level: "ok", text: `${standsText(stands)}: not below average for your age (cutoff ${cut}).` });
     }
     if (inp.usedArms) findings.push({ level: "flag", text: "Needing your arms to stand means the test is scored 0." });
   }
@@ -87,7 +88,8 @@ export type Step = { for: "doctor" | "home"; text: string };
 export function nextSteps(r: { answers: Answers; chairBelow: boolean | null; tandemFail: boolean | null; usedArms?: boolean; tugSlow?: boolean | null; flags: number }): Step[] {
   const s: Step[] = [];
   if (r.answers.fell) s.push({ for: "doctor", text: "Tell your doctor about the fall: when it happened, what you were doing, and whether you were hurt." });
-  if (r.chairBelow || r.usedArms) s.push({ for: "doctor", text: "Your chair-stand score was below average for your age. Ask whether a strength and balance program or physical therapy would help." });
+  if (r.usedArms) s.push({ for: "doctor", text: "You needed your arms to stand up from the chair, which scores the chair-stand test 0. Ask whether a strength and balance program or physical therapy would help." });
+  else if (r.chairBelow) s.push({ for: "doctor", text: "Your chair-stand score was below average for your age. Ask whether a strength and balance program or physical therapy would help." });
   if (r.tandemFail) s.push({ for: "doctor", text: "The balance test didn't reach 10 seconds in the tandem stand. Ask about physical therapy for gait and balance, or an evidence-based program such as Tai Chi." });
   if (r.tugSlow) s.push({ for: "doctor", text: `The walking test took ${TUG_LINE} seconds or more. Ask your doctor or a physical therapist to watch you walk and turn, and whether a cane or walker would help.` });
   if (r.answers.unsteady || r.answers.worry) s.push({ for: "doctor", text: "You feel unsteady or worry about falling. Say so, even if you haven't fallen: it is one of the three questions CDC asks doctors to cover." });

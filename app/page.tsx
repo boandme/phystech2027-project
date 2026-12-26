@@ -19,10 +19,10 @@ export default function Home() {
       <section className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 pb-12 pt-8 sm:pt-12 lg:grid-cols-[1fr_1fr] lg:gap-12">
         <div className="min-w-0">
           <h1 className="text-4xl font-bold sm:text-5xl">A 10-minute fall-risk check you can do at home</h1>
-          <p className="mt-4 text-xl">For older adults and the family member who helps them. SteadyHome reads out the same three questions, chair stand and balance test doctors use (CDC STEADI), times them, scores them, and prints a sheet to take to the next appointment.</p>
+          <p className="mt-4 text-xl">For older adults and the family member who helps them. SteadyHome reads out the same three questions, chair stand and balance test doctors use (CDC STEADI), times them, scores them, prints a sheet to take to the next appointment, and then plans a first week of strength, balance and walking matched to the result.</p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <Link href="/check" className="btn btn-primary px-8 text-lg">Start the check</Link>
-            <Link href="/demo" className="py-3 font-bold text-act underline hover:decoration-2">See the phone sensor</Link>
+            <Link href="/plan" className="py-3 font-bold text-act underline hover:decoration-2">See the activity plan</Link>
           </div>
           <p className="mt-4 text-muted">You need a sturdy chair without arms, about 10 minutes, and someone to stand next to you. Free, no account, nothing leaves this device.</p>
           <p className="mt-2 text-muted">No helper today? <Link href="/checklist" className="font-bold text-act underline hover:decoration-2">Answer the CDC&apos;s 12-question checklist</Link> on your own first.</p>

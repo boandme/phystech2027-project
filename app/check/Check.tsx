@@ -456,6 +456,7 @@ function Summary({ result, age, sex, answers, finalCount, usedArms, times, tug, 
       </div>
       <div className="no-print flex flex-wrap gap-3">
         <button className="btn btn-primary text-lg" onClick={() => window.print()}>Print for my doctor</button>
+        <Link className="btn btn-plain" href="/plan">Plan a week of activity</Link>
         <Link className="btn btn-plain" href="/history">See my progress</Link>
         <button className="btn btn-plain" onClick={onRestart}>Start again</button>
       </div>

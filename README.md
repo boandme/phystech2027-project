@@ -5,7 +5,7 @@
 A 10-minute fall-risk check at home. SteadyHome guides an older adult and a helper through the CDC STEADI
 screening (three key questions, the 30-second chair stand, the 4-stage balance test and an optional Timed Up and Go) with spoken prompts and
 timers, scores the results against the CDC tables, and produces a printable summary sheet for the doctor (each test
-against its CDC line, with the questions to bring and what to do at home) and a progress history (with a made-up example to look at before the first check). Every test screen
+against its CDC line, with the questions to bring and what to do at home) a progress history (with a made-up example to look at before the first check), and an activity plan for the week after the check: balance on three days and strength on two, walking matched to the result, stop signs and whom to ask, each tied to a page of the Physical Activity Guidelines for Americans (2nd edition). Every test screen
 splits what the person does from what the helper does. A phone held against the chest or worn at the waist can count stands and watch for steps; its detector is
 validated on a public research dataset.
 
@@ -22,6 +22,7 @@ npm test
 
 - `lib/checklist.ts`: the CDC Stay Independent 12-question checklist (Yes 2 or 1 points, 4 or more may be at risk), for someone without a helper
 - `lib/reminder.ts`: the repeat-check calendar file; `lib/sharehistory.ts`: saved checks as a link for a physical therapist (after the `#`, opened read-only, never saved)
+- `lib/activity.ts`: the week after the check, by result level, with the guideline page for each amount
 - `lib/steadi.ts`: STEADI scoring (CDC chair-stand table, tandem-stand rule, Timed Up and Go at 12 seconds, key questions) and next steps
 - `lib/detector.ts`: streaming sit-to-stand / stand-to-sit detector and balance monitor
 - `scripts/transitions.py`: the same detector in Python, tuned on UCI HAPT volunteers 1–15 and tested on 16–30 (`data/validation.json`)

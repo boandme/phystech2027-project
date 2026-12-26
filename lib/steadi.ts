@@ -98,8 +98,9 @@ export function nextSteps(r: { answers: Answers; chairBelow: boolean | null; tan
     s.push({ for: "doctor", text: "Ask when your eyes and feet were last checked, and about vitamin D." });
     s.push({ for: "home", text: "Clear the walkways, light the stairs, and put grab bars by the toilet and in the shower." });
     s.push({ for: "home", text: "Bring this sheet to your next appointment, or ask for one sooner." });
+    s.push({ for: "home", text: "Start gently with the activity plan's first week of strength, balance and walking, matched to this check, and show it to your doctor." });
   } else {
-    s.push({ for: "home", text: "Stay active: walking, and exercise that works strength and balance." });
+    s.push({ for: "home", text: "Stay active: the activity plan gives a first week of walking and of exercise that works strength and balance." });
   }
   s.push({ for: "home", text: "Repeat the check in a few months, at the same time of day, with the same chair." });
   return s;

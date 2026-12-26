@@ -7,7 +7,7 @@ const LINKS: [string, string, string][] = [["/check", "Start the check", "Check"
 export function Nav() {
   const path = usePathname();
   return (
-    <ul className="flex items-center text-[16px] sm:text-[17px]">
+    <ul className="flex flex-wrap items-center text-[16px] sm:text-[17px]">
       {LINKS.map(([h, l, s]) => (
         <li key={h}>
           <Link className="navlink whitespace-nowrap" href={h} aria-current={path === h || path === `${h}/` ? "page" : undefined}>

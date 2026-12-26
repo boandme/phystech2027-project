@@ -8,6 +8,8 @@ import { TransitionDetector, BalanceMonitor } from "@/lib/detector";
 import { motionSupported, requestMotion, listenMotion, say, beep } from "@/lib/motion";
 import { Feet } from "@/components/Feet";
 
+/** A Timed Up and Go under 4 seconds is not humanly possible (3 m out, a turn, 3 m back, sitting): a mis-tap. */
+const TUG_TOO_FAST = 4;
 type Result = { findings: Finding[]; summary: string; flags: number; chairCutoff: number | null; chairBelow: boolean | null; tandemFail: boolean | null; tugSlow: boolean | null; screenPositive: boolean };
 const STEPS = ["Before you start", "Three questions", "Chair stand", "Balance", "Walking test", "Summary for the doctor"];
 
@@ -328,10 +330,14 @@ export default function Check() {
           {tugPhase === "done" && tug !== null && (
             <div className="space-y-4">
               <p className="text-xl">Took <strong className="num">{tug.toFixed(1)} s</strong>.</p>
-              <p className={tug >= TUG_LINE ? "you" : ""}>{tug >= TUG_LINE ? `That is ${TUG_LINE} seconds or more, the CDC line for a higher risk of falling.` : `Under the CDC line of ${TUG_LINE} seconds.`}</p>
+              {tug < TUG_TOO_FAST ? (
+                <p className="bg-flag-soft p-3 text-flag" role="alert">That is faster than anyone can stand up, walk 10 feet, turn, walk back and sit down (it takes most people 7 seconds or more). Stop may have been tapped by mistake, so please redo it.</p>
+              ) : (
+                <p className={tug >= TUG_LINE ? "you" : ""}>{tug >= TUG_LINE ? `That is ${TUG_LINE} seconds or more, the CDC line for a higher risk of falling.` : `Under the CDC line of ${TUG_LINE} seconds.`}</p>
+              )}
               <div className="flex gap-3">
-                <button className="btn btn-plain" onClick={() => { setTug(null); setTugPhase("ready"); }}>Redo</button>
-                <button autoFocus className="btn btn-primary flex-1 text-lg" onClick={() => void finish(tug)}>See the summary</button>
+                <button autoFocus={tug < TUG_TOO_FAST} className={tug < TUG_TOO_FAST ? "btn btn-primary flex-1 text-lg" : "btn btn-plain"} onClick={() => { setTug(null); setTugPhase("ready"); }}>Redo</button>
+                {tug >= TUG_TOO_FAST && <button autoFocus className="btn btn-primary flex-1 text-lg" onClick={() => void finish(tug)}>See the summary</button>}
               </div>
             </div>
           )}

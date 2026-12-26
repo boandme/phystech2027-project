@@ -137,6 +137,7 @@ export default function Check() {
   };
 
   const ageOk = Number(age) >= 18 && Number(age) <= 110;
+  const countOk = finalCount === "" || (Number.isInteger(Number(finalCount)) && Number(finalCount) >= 0 && Number(finalCount) <= 60);
   const stageDone = times[stage] !== null;
   const stoppedEarly = stageDone && (times[stage] as number) < 10;
 
@@ -249,8 +250,9 @@ export default function Check() {
               <p className="text-xl">Helper count: <strong className="num">{taps}</strong>{sensor === "on" && <> · phone count: <strong className="num">{phoneStands}</strong></>}</p>
               {sensor === "on" && taps > 0 && Math.abs(taps - phoneStands) >= 2 && <p className="helper">The counts differ. Trust the helper; the phone can miss quick stands.</p>}
               <label className="block font-bold">Number of full stands in 30 seconds<span className="block font-normal text-muted">Change it if a tap was missed or doubled.</span><input className="field num mt-2 block max-w-40" type="number" min={0} max={60} value={finalCount} onChange={(e) => setFinalCount(e.target.value)} /></label>
+              {!countOk && <p className="text-flag" role="alert">Enter a whole number of stands from 0 to 60.</p>}
               <label className="flex min-h-12 items-center gap-3"><input type="checkbox" className="h-6 w-6 accent-[#1f4fa3]" checked={usedArms} onChange={(e) => setUsedArms(e.target.checked)} />Needed arms to stand up</label>
-              <div className="flex gap-3"><button className="btn btn-plain" onClick={() => setPhase("ready")}>Redo</button><button className="btn btn-primary flex-1 text-lg" onClick={() => setStep(3)}>Next: balance</button></div>
+              <div className="flex gap-3"><button className="btn btn-plain" onClick={() => setPhase("ready")}>Redo</button><button className="btn btn-primary flex-1 text-lg" disabled={!countOk} onClick={() => setStep(3)}>Next: balance</button></div>
             </div>
           )}
         </section>

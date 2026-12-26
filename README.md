@@ -5,7 +5,7 @@
 A 10-minute fall-risk check at home. SteadyHome guides an older adult and a helper through the CDC STEADI
 screening (three key questions, the 30-second chair stand, the 4-stage balance test and an optional Timed Up and Go) with spoken prompts and
 timers, scores the results against the CDC tables, and produces a printable summary sheet for the doctor (each test
-against its CDC line, with the questions to bring and what to do at home) and a progress history. Every test screen
+against its CDC line, with the questions to bring and what to do at home) and a progress history (with a made-up example to look at before the first check). Every test screen
 splits what the person does from what the helper does. A phone held against the chest or worn at the waist can count stands and watch for steps; its detector is
 validated on a public research dataset.
 

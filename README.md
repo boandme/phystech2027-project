@@ -12,7 +12,9 @@ validated on a public research dataset.
 Who it is for: older adults doing the check at home with a family member or carer, and the physical therapists
 and fall-prevention programs who want checks repeated between visits.
 
-![The summary sheet for the doctor](docs/screenshots/06-summary.png)
+![The summary sheet for the doctor](docs/screenshots/05-summary.png)
+
+![A first week of activity matched to the result](docs/screenshots/06-activity-plan.png)
 
 ```bash
 npm install

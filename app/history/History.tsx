@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { positionsHeld, progressSummary } from "@/lib/progress";
-import { decodeHistory, encodeHistory } from "@/lib/sharehistory";
+import { decodeHistory, encodeHistory, exampleHistory } from "@/lib/sharehistory";
 
 const longDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
@@ -12,6 +12,7 @@ export default function History() {
   const [h, setH] = useState<Entry[] | null>(null);
   const [shared, setShared] = useState(false); // opened from a link: read-only, not saved here
   const [linkNote, setLinkNote] = useState("");
+  const [example, setExample] = useState(false); // made-up checks shown on an empty page: read-only, not saved
   useEffect(() => {
     const m = /#shared=([^&]+)/.exec(window.location.hash);
     const fromLink = m ? decodeHistory(decodeURIComponent(m[1])) : null;
@@ -47,15 +48,20 @@ export default function History() {
   const cut = pts.length ? pts[pts.length - 1].cutoff : null;
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="text-4xl font-bold">{shared ? "Shared progress" : "My progress"}</h1>
-      {shared
+      <h1 className="text-4xl font-bold">{example ? "Example progress" : shared ? "Shared progress" : "My progress"}</h1>
+      {example
+        ? <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-y-2 border-ink py-2"><p>Made-up checks for a 76-year-old woman doing strength and balance exercise, to show what this page looks like after a few months. Nothing here is saved.</p><button className="btn btn-plain" onClick={() => { setExample(false); setShared(false); setH([]); }}>Back to my progress</button></div>
+        : shared
         ? <p className="mt-2 border-y-2 border-ink py-2">A copy of {h.length} saved check{h.length === 1 ? "" : "s"}, sent as a link. It is read-only and is not saved on this device.</p>
         : <p className="mt-2 text-muted">Saved on this device only. Repeat the check every few months, or more often during an exercise program.</p>}
       {h.length === 0 ? (
         <div className="sheet mt-6 p-6 sm:p-8">
           <p className="text-xl font-bold">No checks saved on this device yet.</p>
           <p className="mt-2 max-w-2xl">After each check, this page lists the date, the chair-stand count against the CDC line for your age, and how many balance positions were held. Over a few months it shows whether strength and balance exercise is helping, which is worth bringing to the doctor too.</p>
-          <Link href="/check" className="btn btn-primary mt-5">Start the check</Link>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link href="/check" className="btn btn-primary">Start the check</Link>
+            <button className="btn btn-plain" onClick={() => { setExample(true); setShared(true); setH(exampleHistory()); }}>See an example from three checks</button>
+          </div>
         </div>
       ) : (
         <>

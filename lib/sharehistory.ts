@@ -38,3 +38,17 @@ export function decodeHistory(code: string): SharedEntry[] | null {
     return out.length ? out : null;
   } catch { return null; }
 }
+
+/**
+ * Three made-up checks for a 76-year-old woman, three months apart and ending today, so someone with nothing saved
+ * can see what My progress shows after a few months of strength and balance exercise. Not saved anywhere.
+ */
+export function exampleHistory(now = new Date()): SharedEntry[] {
+  const day = (back: number) => new Date(now.getTime() - back * 86400000).toISOString();
+  const base = { age: 76, sex: "female", usedArms: false, cutoff: 10 };
+  return [
+    { ...base, at: day(182), chairStands: 7, balance: [10, 10, 4.1, null], tug: 14.2, flags: 4, answers: { fell: true, unsteady: false, worry: true } },
+    { ...base, at: day(91), chairStands: 9, balance: [10, 10, 7.8, null], tug: 13.1, flags: 4, answers: { fell: false, unsteady: true, worry: true } },
+    { ...base, at: day(0), chairStands: 11, balance: [10, 10, 10, 3.2], tug: 11.6, flags: 1, answers: { fell: false, unsteady: false, worry: true } },
+  ];
+}
